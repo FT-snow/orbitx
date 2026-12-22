@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://orbitx-hackathon.vercel.app"),
   title: { default: "OrbitX | A three-round space hackathon", template: "%s | OrbitX" },
   description:
-    "Pick one space problem statement and carry it through three rounds: idea deck, working prototype and grand finale.",
+    "A space hackathon on 13–14 January 2027 with a ₹25,000 prize pool. Pick one problem and carry it through three rounds.",
   robots: { index: false, follow: false },
 };
 

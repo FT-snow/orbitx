@@ -103,7 +103,7 @@ body { background: var(--bg); color: var(--ink); }
 .hero-word { top: calc(var(--top) - 1vw); padding-block: 1vw; }
 .hero-earth { top: calc(var(--top) + var(--word) - 17svh); }
 @media (min-width: 48rem) {
-  .hero { min-height: max(100svh, calc(var(--top) + var(--word) + 10rem)); }
+  .hero { min-height: max(100svh, calc(var(--top) + var(--word) + 9.75rem)); }
   .hero-earth { top: calc(var(--top) + var(--word) - 13vw); }
 }
 

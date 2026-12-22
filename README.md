@@ -1,6 +1,6 @@
 # OrbitX
 
-A three-round, space-themed hackathon. A team picks one problem statement and
+A three-round, space-themed hackathon on 13-14 January 2027, with a ₹25,000 prize pool. A team picks one problem statement and
 keeps it from idea deck to grand finale. Round 1 submissions go through Unstop,
 Round 2 submissions go through this site.
 

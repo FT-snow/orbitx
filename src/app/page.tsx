@@ -24,7 +24,9 @@ const SLIDES = [
 ];
 
 const FAQ = [
-  ["When is it? What are the prizes?", "Dates, team size and prizes have not been announced yet."],
+  ["When is it?", "OrbitX runs on 13 and 14 January 2027."],
+  ["What are the prizes?", "The prize pool is ₹25,000. How it is split has not been announced yet."],
+  ["How big can a team be?", "The team size has not been announced yet."],
   ["Can we add a team slide?", "Yes. One optional team introduction can go at the start of the deck, with names, roles and a short introduction. That makes six slides at most, with no appendices."],
   ["Is there a pitch in Round 1?", "No. There is no presentation or Q&A. The PDF you submit is your complete entry, so it has to explain itself."],
   ["Can we switch problems later?", "No. The problem you choose in Round 1 continues into Rounds 2 and 3."],
@@ -62,9 +64,12 @@ export default function Home() {
           </div>
 
           <div className="appear absolute inset-x-5 bottom-7 flex flex-col gap-5 md:inset-x-8 md:flex-row md:items-end md:justify-between">
-            <p className="max-w-[38ch] text-xl font-medium md:text-2xl">
-              A space hackathon in three rounds. Pick one problem and take it from idea to working product to the stage.
-            </p>
+            <div className="font-medium">
+              <p className="font-display text-[2rem] md:text-5xl">13–14 January 2027</p>
+              <p className="mt-3 max-w-[48ch] text-lg md:mt-2 md:text-xl">
+                A three-round space hackathon with a ₹25,000 prize pool. Pick one problem and take it to the stage.
+              </p>
+            </div>
             <a href="#problems" className="btn btn-signal self-start px-7 text-lg md:self-auto">Pick your problem</a>
           </div>
         </section>
