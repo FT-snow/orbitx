@@ -41,7 +41,7 @@ export default function Home() {
       <GsapScroller />
       <main>
         <section className="hero relative overflow-hidden bg-black">
-          <header className="relative z-10 flex h-[4.5rem] items-center justify-between gap-4 px-5 font-medium whitespace-nowrap md:px-8">
+          <header className="relative z-20 flex h-[4.5rem] shrink-0 items-center justify-between gap-4 px-5 font-medium whitespace-nowrap md:px-8">
             <nav aria-label="Main" className="flex gap-5 md:gap-7">
               <a href="#problems" className="py-2.5 hover:text-flux">Problems</a>
               <a href="#rounds" className="hidden py-2.5 hover:text-flux min-[380px]:block">Rounds</a>
@@ -59,11 +59,11 @@ export default function Home() {
             <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/30 to-transparent" />
           </div>
 
-          <div className="hero-word absolute inset-x-0 overflow-hidden px-5 md:px-8">
+          <div className="hero-word relative shrink-0 overflow-hidden px-5 md:px-8">
             <h1 className="font-display wordmark rise">OrbitX</h1>
           </div>
 
-          <div className="appear absolute inset-x-5 bottom-7 flex flex-col gap-5 md:inset-x-8 md:flex-row md:items-end md:justify-between">
+          <div className="appear relative mt-auto flex flex-col gap-5 px-5 pt-8 pb-7 md:px-8 md:flex-row md:items-end md:justify-between">
             <div className="font-medium">
               <p className="font-display text-[2rem] md:text-5xl">13–14 January 2027</p>
               <p className="mt-3 max-w-[48ch] text-lg md:mt-2 md:text-xl">

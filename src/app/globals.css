@@ -91,20 +91,31 @@ body { background: var(--bg); color: var(--ink); }
 
 .hairline { height: 1px; width: 100%; background: var(--line-soft); }
 
-/* The word starts below the menu at any height. On tall screens it drops so it
-   sits on the horizon, and Earth is placed from the word, not the other way round. */
+/* Menu, word and text are stacked in normal flow, so the word can never cover the
+   menu. On short screens the word shrinks to leave room for all three. */
 .hero {
+  --vh: 1vh;
   --menu: 4.5rem;
-  --word: 27vw;
-  --top: max(calc(var(--menu) + 2rem), calc(60svh - var(--word)));
-  min-height: max(100svh, calc(var(--top) + var(--word) + 15rem));
+  --size: calc((100vw - 2.5rem) * 0.372);
+  --word: calc(var(--size) * 0.72);
+  --gap: max(3rem, calc(var(--vh) * 60 - var(--word) - var(--menu)));
+  display: flex;
+  flex-direction: column;
+  min-height: calc(var(--vh) * 100);
 }
+@supports (height: 1svh) {
+  .hero { --vh: 1svh; }
+}
+.hero .wordmark { font-size: var(--size); }
 /* Padding keeps the round tops and bottoms of the letters inside the reveal mask. */
-.hero-word { top: calc(var(--top) - 1vw); padding-block: 1vw; }
-.hero-earth { top: calc(var(--top) + var(--word) - 17svh); }
+.hero-word { margin-top: calc(var(--gap) - 1vw); padding-block: 1vw; }
+.hero-earth { top: calc(var(--menu) + var(--gap) + var(--word) - var(--vh) * 6); }
 @media (min-width: 48rem) {
-  .hero { min-height: max(100svh, calc(var(--top) + var(--word) + 9.75rem)); }
-  .hero-earth { top: calc(var(--top) + var(--word) - 13vw); }
+  .hero {
+    --size: max(7rem, min(calc((100vw - 4rem) * 0.372), calc((var(--vh) * 100 - 18.5rem) / 0.72)));
+    --gap: max(3.25rem, calc(var(--vh) * 63 - var(--word) - var(--menu)));
+  }
+  .hero-earth { top: calc(var(--menu) + var(--gap) + var(--word) - 12.5vw); }
 }
 
 @keyframes blink { 0%, 60% { opacity: 1; } 61%, 100% { opacity: 0.4; } }
