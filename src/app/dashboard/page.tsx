@@ -65,7 +65,7 @@ function DashboardInner({ token }: { token: string }) {
 
       <div className="mt-14 grid gap-12 lg:grid-cols-12">
         <section className="lg:col-span-5">
-          <h2 className="text-2xl font-semibold">{problem ? `${problem.id}: ${problem.name}` : "Your problem statement"}</h2>
+          <h2 className="text-2xl font-semibold">{problem ? `${problem.id}: ${problem.title}` : "Your problem statement"}</h2>
           {problem ? (
             <>
               <p className="mt-3 text-lg">{problem.challenge}</p>
@@ -161,7 +161,7 @@ function SubmissionForm({
           <span className="font-medium">Problem statement from Round 1</span>
           <select name="problemId" required defaultValue="" className="field mt-2 w-full px-4 py-3">
             <option value="" disabled>Choose one</option>
-            {PROBLEMS.map((p) => <option key={p.id} value={p.id}>{p.id}: {p.name}</option>)}
+            {PROBLEMS.map((p) => <option key={p.id} value={p.id}>{p.id}: {p.title}</option>)}
           </select>
           <span className="mt-2 block text-mut">You cannot change this after you submit.</span>
         </label>

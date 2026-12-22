@@ -10,7 +10,7 @@ const ROUND_1 = [
   { label: "Solution concept: novelty and fit", max: 30 },
   { label: "Feasibility in a 48-hour build", max: 25 },
   { label: "Impact and SaaS potential", max: 15 },
-  { label: "Deck quality and pitch delivery", max: 10 },
+  { label: "Clarity and completeness of the submitted deck", max: 10 },
 ];
 
 // Run from the CLI only: bunx convex run seed:setup '{"core":4,"jcc":4}'

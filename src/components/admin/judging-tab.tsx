@@ -124,7 +124,7 @@ function ScoreSheet({ token, round, team, data }: { token: string; round: number
       </p>
       {problem && (
         <p className="mt-3">
-          <a href={problemPath(problem.id)} target="_blank" className="underline underline-offset-4 hover:text-flux">{problem.id}: {problem.name}</a>, {problem.title}
+          <a href={problemPath(problem.id)} target="_blank" className="underline underline-offset-4 hover:text-flux">{problem.id}: {problem.title}</a>, {problem.area.toLowerCase()}
         </p>
       )}
       <div className="mt-4 flex flex-wrap gap-2">

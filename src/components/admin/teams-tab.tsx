@@ -5,6 +5,7 @@ import Papa from "papaparse";
 import { ChangeEvent, useState } from "react";
 import { api } from "@/convex/_generated/api";
 import { downloadCsv } from "@/lib/download";
+import { normalizeProblemId } from "@/lib/problems";
 
 type Cred = { teamCode: string; teamName?: string; password: string };
 
@@ -50,7 +51,7 @@ export default function TeamsTab({ token }: { token: string }) {
           teamName: cell(r, "Team name"),
           leaderEmail: cell(r, "Leader email"),
           members: cell(r, "Members").split(/[;,\n]/).map((m) => m.trim()).filter(Boolean),
-          problemId: cell(r, "Problem").toUpperCase(),
+          problemId: normalizeProblemId(cell(r, "Problem")),
           mode: cell(r, "Mode").toLowerCase(),
           ideaDeckUrl: cell(r, "Deck link"),
           roomNumber: cell(r, "Room"),
@@ -94,7 +95,7 @@ export default function TeamsTab({ token }: { token: string }) {
           </label>
           <button
             className="btn btn-quiet"
-            onClick={() => downloadCsv("orbitx-teams-template.csv", [COLUMNS, ["Example Team", "leader@gmail.com", "Asha; Ravi", "OBX-04", "online", "https://drive.google.com/...", "AB1-201"]])}
+            onClick={() => downloadCsv("orbitx-teams-template.csv", [COLUMNS, ["Example Team", "leader@gmail.com", "Asha; Ravi", "PS-4", "online", "https://drive.google.com/...", "AB1-201"]])}
           >
             Download template
           </button>

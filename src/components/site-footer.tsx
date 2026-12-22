@@ -8,10 +8,13 @@ const CREDITS = [
   ["Tracking downunder", "https://commons.wikimedia.org/w/index.php?curid=91139446", "D. O'Donnell/ESA, CC BY-SA 3.0 IGO"],
   ["GPS Block IIIA", `${COMMONS}GPS_Block_IIIA.jpg`, "U.S. Air Force, public domain"],
   ["STS-116 spacewalk", `${COMMONS}STS-116_spacewalk_1.jpg`, "NASA, public domain"],
-  ["Tycho central peak", `${COMMONS}LRO_Tycho_Central_Peak.jpg`, "NASA/GSFC/Arizona State University, public domain"],
   ["Dr. Robert Goddard at Clark University", "https://commons.wikimedia.org/?curid=6462053", "NASA, public domain"],
   ["Thematic Mapper clean room assembly", "https://commons.wikimedia.org/?curid=175138774", "public domain"],
-  ["Apollo 11 Saturn V on pad at night", "https://commons.wikimedia.org/?curid=80862961", "NASA, public domain"],
+  ["Cultivating Egypt's Desert", `${COMMONS}Cultivating_Egypt%E2%80%99s_Desert.jpg`, "NASA Goddard, CC BY 2.0"],
+  ["Flooding in Pakistan, August 4, 2010 (cropped)", "https://commons.wikimedia.org/w/index.php?curid=68996733", "NASA Goddard, CC BY 2.0"],
+  ["Significant solar flare", `${COMMONS}NASA%27s_SDO_Shows_Images_of_Significant_Solar_Flare_(12771341343).jpg`, "NASA/SDO, public domain"],
+  ["The VLT's Artificial Star", "https://commons.wikimedia.org/w/index.php?curid=33575383", "ESO/G. Lombardi, CC BY 4.0"],
+  ["TROPICS launch, Dellingr release and Artemis I launch footage", "https://images.nasa.gov", "NASA, public domain"],
 ];
 
 export default function SiteFooter() {

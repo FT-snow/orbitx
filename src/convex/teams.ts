@@ -148,8 +148,8 @@ export const importTeams = mutation({
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false as const, error: `${line}: leader email is invalid` };
       if (seen.has(email)) return { ok: false as const, error: `${line}: ${email} appears twice` };
       seen.add(email);
-      if (r.problemId && !/^OBX-(0[1-9]|1\d|20)$/.test(r.problemId)) {
-        return { ok: false as const, error: `${line}: problem must be OBX-01 to OBX-20` };
+      if (r.problemId && !/^PS-([1-9]|10)$/.test(r.problemId)) {
+        return { ok: false as const, error: `${line}: problem must be PS-1 to PS-10` };
       }
       if (r.ideaDeckUrl && !/^https:\/\//.test(r.ideaDeckUrl)) {
         return { ok: false as const, error: `${line}: deck link must start with https://` };

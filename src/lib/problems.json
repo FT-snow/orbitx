@@ -1,342 +1,142 @@
 [
   {
-    "id": "OBX-01",
-    "name": "OrbitWatch",
-    "title": "Mission Control as a Service",
-    "track": "Mission Ops & Telemetry",
-    "difficulty": "Medium",
-    "background": "A single small satellite in low Earth orbit produces hundreds of telemetry frames per contact pass — battery voltages, solar array currents, temperatures, attitude quaternions, radio statistics. University CubeSat teams and smallsat startups collect all of this, but a commercial mission-control system costs more than their entire bus. So telemetry lands in spreadsheets and terminal dumps that nobody reviews until something has already failed in orbit.",
-    "challenge": "Pitch a cloud-based Mission Control as a Service: a dashboard that continuously ingests satellite telemetry, shows live and historical behavior, and warns operators when a parameter starts drifting toward a limit — before it becomes an anomaly in orbit.",
-    "slides": [
-      "The cost of unnoticed telemetry — one real satellite failure caused by a missed trend.",
-      "Wireframes of the operator's screen — what does an operator see in their first 10 seconds?",
-      "The data flow (ground antenna → your system → screen → alert) and where your \"intelligence\" (limit-checking, anomaly detection) lives.",
-      "How you'd handle high-rate time-series data (storage choice, retention) and your 48-hour plan split by teammate.",
-      "Who pays, and why they pay every month."
+    "id": "PS-1",
+    "title": "Mission control in the cloud",
+    "area": "Mission operations",
+    "background": "Small satellite teams generate large volumes of telemetry but often lack affordable tools to interpret it. Important trends can remain buried in logs until an anomaly becomes a mission problem.",
+    "challenge": "Design a cloud mission-control platform that ingests satellite telemetry, displays live and historical spacecraft health, and alerts operators when a parameter drifts toward a limit.",
+    "points": [
+      "Operator dashboard: what should an operator understand in the first 10 seconds?",
+      "Telemetry pipeline from ground station to storage, visualization and alerting.",
+      "Time-series storage, threshold logic or anomaly detection, alert history and multi-spacecraft support.",
+      "A realistic plan for ingesting and replaying telemetry."
     ],
-    "headsUp": "Round 2 will test ingestion formats, live rates, and replay — design your architecture to accept data you haven't seen yet."
+    "readiness": "Round 2 may introduce new telemetry formats, sustained live ingestion, replay and multiple spacecraft. Keep ingestion and parameter definitions configurable."
   },
   {
-    "id": "OBX-02",
-    "name": "ConjunctionAlert",
-    "title": "Collision-Avoidance Decision Support",
-    "track": "Mission Ops & Telemetry",
-    "difficulty": "Medium",
-    "background": "More than 35,000 objects are tracked in orbit, and conjunctions (close approaches) between satellites and debris are screened daily. But the decision — do we maneuver? — still happens over email chains and spreadsheets. Large operators have analysis teams; everyone else has hope.",
-    "challenge": "Pitch a platform where any satellite operator registers their spacecraft and gets automatic conjunction warnings, a readable risk assessment, and a decision helper: how much delta-v opens the miss distance, and what does the orbit look like after?",
-    "slides": [
-      "A real conjunction incident (there are several famous ones) and what it cost to handle manually.",
-      "The operator's alert screen — what does a \"you should care about this one\" look like?",
-      "How orbital propagation and screening fit into your architecture; what physics you'd compute and what you'd reuse (SGP4, public catalogs).",
-      "Data sources (TLEs, conjunction messages) and how your engine stays fast.",
-      "Why operators, insurers, and regulators all eventually need this."
+    "id": "PS-2",
+    "title": "Launch replay",
+    "area": "Launch analytics",
+    "background": "Launch information is fragmented across videos, static charts and telemetry feeds. Exploring a launch event often means manually matching timestamps and switching between tools.",
+    "challenge": "Create a web-based launch replay experience that synchronizes a trajectory view, telemetry charts, mission events and a shared timeline scrubber.",
+    "points": [
+      "The user and purpose: post-flight analysis, education or public engagement.",
+      "A replay interface with timeline, trajectory/map, telemetry curves and event markers.",
+      "How telemetry is parsed and synchronized to a common mission time.",
+      "How a multi-stage ascent and data gaps will be represented honestly."
     ],
-    "headsUp": "Round 2 will supply conjunction data with real covariance and test your decision math — bring honest physics, not screenshots of orbit visualizers."
+    "readiness": "Round 2 may provide an unfamiliar telemetry file, require configurable field mapping, automatic event detection and synchronized replay."
   },
   {
-    "id": "OBX-03",
-    "name": "LaunchOps",
-    "title": "Interactive Launch Replay",
-    "track": "Mission Ops & Telemetry",
-    "difficulty": "Hard",
-    "background": "Every orbital launch generates a rich story — ascent trajectory, Max-Q, stage separations, engine cutoffs, telemetry dropouts — but that story is scattered across static charts, launch videos, and tweets. Students, analysts, and even teams inside launch agencies replay missions with pen, paper, and a video scrubber.",
-    "challenge": "Pitch a web experience that replays a launch as one synchronized, interactive timeline: a 3D/map view of the vehicle's trajectory, telemetry curves that move with a scrubber, and annotated events — like a flight-data recorder you can actually explore.",
-    "slides": [
-      "Who replays launches and why (post-flight analysis, education, public engagement).",
-      "The replay screen — timeline, map, curves, and how scrubbing ties them together.",
-      "How telemetry becomes a trajectory (or how you'd ingest one), and your rendering stack.",
-      "How you'd model a multi-stage ascent in 48 hours — simulation vs. data ingestion.",
-      "The sharing loop — why replays get passed around, and what that means for growth."
+    "id": "PS-3",
+    "title": "Ask a satellite image",
+    "area": "Earth observation",
+    "background": "Satellite imagery contains useful evidence about floods, construction, crops and land cover, but extracting it often requires specialist GIS knowledge and remote-sensing workflows.",
+    "challenge": "Design an evidence-grounded assistant where users ask questions about satellite imagery in natural language. The system routes each question to appropriate image-analysis tools and returns an answer with visual or geospatial evidence.",
+    "points": [
+      "Choose a clear user and use case rather than claiming to solve every Earth-observation task.",
+      "Chat-plus-map interface with image overlays and cited evidence.",
+      "Tool-routing flow: query classification, specialist model/tool, result synthesis.",
+      "Optical versus SAR data, model limitations, offline operation and compute needs."
     ],
-    "headsUp": "Round 2 will hand you launch telemetry in a format you've never seen. Build the importer to be configured, not compiled."
+    "readiness": "Round 2 may provide unseen optical and SAR imagery, require spatial overlays and GeoJSON export, execution traces and a limited offline workflow."
   },
   {
-    "id": "OBX-04",
-    "name": "SatVision Studio",
-    "title": "Conversational Earth Observation",
-    "track": "Earth Observation & AI",
-    "difficulty": "Hard",
-    "background": "Satellite imagery can answer questions that farmers, insurers, and city planners ask every day — has this area flooded? is construction expanding? where is the healthy crop? — but extracting those answers needs GIS skills, the right sensor, the right band, and the right model. A generic chatbot can't read multispectral or SAR imagery at all.",
-    "challenge": "Pitch an assistant where a user asks questions in plain language about satellite imagery — single images, image pairs, optical+SAR — and an agent routes the question to the right specialist models, then returns an answer with maps and evidence, not vibes.",
-    "slides": [
-      "A real user (an insurance analyst? a district officer?) and the question they can't answer today.",
-      "The chat-plus-map interface; what an \"evidence-grounded\" answer looks like.",
-      "The agent loop — query → task classification → specialist tool → merged answer; name your specialist tools (classification, change detection, water/built-up extraction).",
-      "The open datasets and models you'd actually train/fine-tune on, and the hardware reality.",
-      "Who subscribes to this and why \"one query = one credit\" is a real business model."
+    "id": "PS-4",
+    "title": "Crop watch from orbit",
+    "area": "Agriculture",
+    "background": "Satellite observations can reveal crop stress, but raw vegetation indices and imagery are not directly useful to farmers without local context, clear interpretation and timely communication.",
+    "challenge": "Build the concept for a crop-monitoring service that tracks registered field parcels, compares vegetation behaviour with local baselines and sends understandable alerts to farmers and agricultural organizations.",
+    "points": [
+      "Farmer, FPO, insurer or lender: identify the primary user and paying customer.",
+      "Analyst map dashboard plus a farmer-friendly phone or messaging alert.",
+      "NDVI or another suitable index, cloud masking, baselines and false-alert handling.",
+      "Field onboarding, weather context and a practical service model."
     ],
-    "headsUp": "Round 2 will run your pipeline on imagery you've never seen, offline. A pass-through to a generic chatbot will not survive."
+    "readiness": "Round 2 may provide many field boundaries and a hidden baseline dataset. Design for bulk parcel onboarding and explainable anomaly detection."
   },
   {
-    "id": "OBX-05",
-    "name": "DepthForge",
-    "title": "Single-Image 3D Terrain",
-    "track": "Earth Observation & AI",
-    "difficulty": "Medium",
-    "background": "Turning satellite imagery into elevation data (a Digital Surface Model) traditionally needs stereo pairs, LiDAR, or radar interferometry — expensive, sensor-dependent, and slow. Modern monocular depth models can estimate depth from one image, but their output is relative; converting it to true metric height is the hard part.",
-    "challenge": "Pitch a product that takes a single satellite or drone photo and returns a navigable 3D terrain flythrough with real elevation values — a click-to-fly digital twin of any patch of Earth.",
-    "slides": [
-      "Who needs elevation data (urban planning, disaster response, telecom tower siting) and what it costs today.",
-      "The product screen — upload, processing, then a 3D scene with a height-probe tool.",
-      "The pipeline (depth model → scale calibration → mesh → browser rendering) and where calibration errors come from.",
-      "Your depth model choice, your calibration strategy for georeferenced vs. plain images, and your 48-hour plan.",
-      "From \"cool demo\" to \"recurring product\": who runs this every week?"
+    "id": "PS-5",
+    "title": "Disaster response board",
+    "area": "Disaster response",
+    "background": "During floods and fires, response teams must combine information from multiple sources. Fragmented dashboards and manual reporting slow down situational awareness and coordination.",
+    "challenge": "Design a unified operational board that brings fire, flood, weather and settlement information into one incident map, supports team coordination and produces situation reports.",
+    "points": [
+      "A specific disaster-response user, such as a district control room.",
+      "Map, incident queue, timeline, priority ranking and situation-report workflow.",
+      "How raw observations become incidents, and how wind, weather and nearby settlements affect priority.",
+      "Resilience to delayed feeds, poor connectivity and uncertain data."
     ],
-    "headsUp": "Round 2 will ban your favorite shortcut and hand you calibration points on stage. Know your math, not just your model."
+    "readiness": "Round 2 may introduce a hidden multi-source scenario with misleading observations and a network interruption. The system should show source freshness and degraded-connectivity status."
   },
   {
-    "id": "OBX-06",
-    "name": "FarmPulse",
-    "title": "Crop Intelligence from Orbit",
-    "track": "Earth Observation & AI",
-    "difficulty": "Medium",
-    "background": "A farmer sees their field from inside it; a satellite sees it from 700 km up, every few days, in bands the eye can't perceive. Vegetation indices computed from open satellite data can flag crop stress weeks before a human would notice — but nobody has packaged this for the person actually standing in the field, in their language, on their phone.",
-    "challenge": "Pitch a monitoring service that watches registered field parcels from orbit, detects abnormal behavior against local baselines, and pushes advisory alerts to farmers and agri-businesses — with a product surface serious buyers (insurers, lenders, FPOs) will actually pay for.",
-    "slides": [
-      "The information gap — one statistic on crop losses detected too late.",
-      "Two surfaces: the analyst's map dashboard and the farmer's WhatsApp/phone alert.",
-      "How an \"abnormal NDVI\" is actually computed (indices, cloud masking, baselines) — show you know the noise.",
-      "Your data stack (open Sentinel data, weather) and how you'd onboard a district in a day.",
-      "The buyer ladder: farmer (free) → FPO → insurer/lender (paying) — and what each tier gets."
+    "id": "PS-6",
+    "title": "Laser link lab",
+    "area": "Optical communications",
+    "background": "Optical links between moving platforms require precise pointing, acquisition and tracking. Realistic practice can require expensive optical benches and motion hardware.",
+    "challenge": "Design a virtual laboratory that simulates a moving optical beacon, introduces disturbances such as vibration and turbulence, and evaluates a participant-built controller that keeps the beacon centered in a camera frame.",
+    "points": [
+      "Virtual camera view, beacon, control HUD and performance dashboard.",
+      "Disturbance model: how vibration, noise and turbulence affect the image.",
+      "Controller interface that allows algorithms to be tested independently of the simulator.",
+      "Metrics such as acquisition time, lock retention and pointing error."
     ],
-    "headsUp": "Round 2 will bring 200 parcels of real boundary data and a hidden baseline file. Bulk onboarding and honest anomaly math decide this one."
+    "readiness": "Round 2 may run submitted controller code against organizer-controlled hidden disturbance profiles. Keep the simulator and controller interface separate."
   },
   {
-    "id": "OBX-07",
-    "name": "FireSight",
-    "title": "Disaster Response Command Board",
-    "track": "Earth Observation & AI",
-    "difficulty": "Medium",
-    "background": "During a flood or forest fire, responders juggle five portals: fire hotspots from one agency, weather from another, SAR flood maps from a third, settlement maps from a fourth. The first hour of a disaster is lost to tab-switching and screenshot-pasting.",
-    "challenge": "Pitch a single operational board that fuses satellite fire, flood, and weather data into one live map with incident workspaces, team coordination, and one-click situation reports — software a district control room would run during an actual emergency.",
-    "slides": [
-      "A documented disaster-response failure caused by fragmented information.",
-      "The command board — the map, the incident list, the timeline, the report button.",
-      "Your fusion logic: how hotspots become \"incidents,\" how settlements and wind change the ranking.",
-      "The live feeds you'd ingest and your plan for when the internet itself is shaky.",
-      "Who deploys this (districts, state disaster authorities, NGOs) and the procurement reality."
+    "id": "PS-7",
+    "title": "Ground station booking",
+    "area": "Ground infrastructure",
+    "background": "Ground stations have limited antenna time while satellite operators need communication windows. Scheduling must respect orbital visibility, station capabilities, conflicts and operational constraints.",
+    "challenge": "Design a two-sided platform where ground stations publish antenna availability and satellite operators request passes. The system predicts contact windows, resolves conflicts and supports booking and utilization views.",
+    "points": [
+      "Operator booking flow and station-owner dashboard.",
+      "Pass visibility, elevation masks, antenna capabilities and turnaround constraints.",
+      "Conflict resolution and a transparent explanation when a request cannot be scheduled.",
+      "Utilization, pricing and booking lifecycle."
     ],
-    "headsUp": "Round 2 will run your board on a hidden dataset with a decoy in it, and will throttle your network mid-demo. Fragile demos die here."
+    "readiness": "Round 2 may supply a hidden multi-satellite, multi-station scheduling scenario with weather risk and a live station outage. Avoid hard-coded schedules."
   },
   {
-    "id": "OBX-08",
-    "name": "LaseLink",
-    "title": "Virtual Optical Comm Alignment Lab",
-    "track": "Space Comms & RF",
-    "difficulty": "Medium",
-    "background": "Free-space optical communication carries terabits on a laser beam thinner than a pencil — pointed between moving satellites. The pointing, acquisition, and tracking (PAT) problem is brutal, and you can't practice it without expensive cameras and gimbal rigs. Most students never touch it.",
-    "challenge": "Pitch a virtual PAT laboratory: a simulation that generates a scene with a moving beacon, injects realistic disturbances (vibration, turbulence, noise), and scores an AI/vision controller whose only job is to keep the beacon locked in the camera frame — a leaderboard for pointing algorithms.",
-    "slides": [
-      "Why optical links matter for next-gen constellations, and why PAT is the bottleneck.",
-      "The lab screen — the virtual camera view, the HUD, the performance readout.",
-      "Your disturbance models (what does turbulence do to a frame?) and your scoring metrics (acquisition time, lock retention, RMS error).",
-      "How a participant's controller plugs into your simulator — the interface design is the product.",
-      "Who trains on this (ISRO labs, colleges, telecom R&D) and how a leaderboard keeps them coming back."
+    "id": "PS-8",
+    "title": "Navigation without GNSS",
+    "area": "Navigation",
+    "background": "GNSS positioning can fail in tunnels, urban canyons and other obstructed environments. Phone-grade inertial sensors can bridge short gaps, but accumulated drift quickly reduces accuracy.",
+    "challenge": "Design a navigation system that detects GNSS outages and combines inertial measurements with available positioning context to maintain a useful route estimate until GNSS returns.",
+    "points": [
+      "User experience during loss and recovery of GNSS.",
+      "Sensor-fusion approach using IMU and GNSS observations.",
+      "Drift estimation, calibration and uncertainty display.",
+      "Honest evaluation against a reference trajectory; do not claim perfect positioning."
     ],
-    "headsUp": "Round 2 will run your controller file inside our simulator against hidden disturbance profiles. If your tracker and your simulator are welded together, you score nothing."
+    "readiness": "Round 2 may provide an unseen IMU/GNSS sequence with a defined outage interval. The system should compute drift against reference distance and show recovery behaviour."
   },
   {
-    "id": "OBX-09",
-    "name": "SpectrumGuard",
-    "title": "RF Interference Forensics",
-    "track": "Space Comms & RF",
-    "difficulty": "Hard",
-    "background": "GNSS jammers, rogue emitters, and interference events increasingly threaten navigation and satellite services. When it happens, RF engineers manually inspect spectrograms from a few receivers and argue about frequencies by eye. The raw recordings — IQ data — contain everything needed to catch the culprit; the tooling to do it fast doesn't exist.",
-    "challenge": "Pitch a platform where users upload radio recordings and the system automatically detects signals, extracts their parameters (frequency, bandwidth, modulation), classifies threats, and — with multiple receivers — estimates where the emitter was.",
-    "slides": [
-      "A real jamming/interference incident and its cost.",
-      "The analyst's screen — the waterfall, the detected-emitter table, the map.",
-      "Your DSP pipeline (detection → parameterization → classification) and your geolocation math (time-difference of arrival).",
-      "Data formats (IQ/WAV), compute reality, and what \"explainable\" means for a threat flag.",
-      "Who buys forensic RF tooling and why it's recurring (monitoring-as-a-service)."
+    "id": "PS-9",
+    "title": "Space weather alerts",
+    "area": "Space weather",
+    "background": "Solar and geomagnetic events can affect satellites, GNSS, radio links and power infrastructure. The same event creates different risks for different assets, so generic alerts are insufficient.",
+    "challenge": "Design an alert service that ingests space-weather indices, evaluates registered customer assets and turns the same event into asset-specific impact forecasts, recommended actions and traceable notifications.",
+    "points": [
+      "Choose a small set of asset classes and explain their different exposure.",
+      "Index-to-impact pipeline: event, asset class, severity, action.",
+      "Thresholds, historical validation and uncertainty.",
+      "Alert delivery, acknowledgment and per-customer configuration."
     ],
-    "headsUp": "Round 2 will hand you an unknown recording containing a decoy. A system that flags everything looks worse than one that explains itself."
+    "readiness": "Round 2 may replay a hidden historical storm and test whether the platform produces different, defensible impacts for different asset classes."
   },
   {
-    "id": "OBX-10",
-    "name": "DeepSpace Scheduler",
-    "title": "Ground Station Marketplace",
-    "track": "Space Comms & RF",
-    "difficulty": "Medium",
-    "background": "Ground antennas sit idle for most of the day while satellite operators beg for contact time through brokers and email chains. Every satellite needs passes; every station has spare hours; the matching is blocked by physics (passes are fixed by orbital mechanics), conflicts, and trust.",
-    "challenge": "Pitch a two-sided marketplace: stations list antennas and capabilities; operators request communication windows; the platform predicts passes from orbital data, resolves conflicts, prices slots, and handles the money and the calendars.",
-    "slides": [
-      "The idle-antenna economy (utilization numbers make this slide).",
-      "Both dashboards — the operator booking a pass, the station owner watching revenue.",
-      "The scheduling engine: pass prediction, conflict resolution, why it's an optimization problem.",
-      "The marketplace mechanics (pricing, cancellation, trust) and the physics API you'd build on.",
-      "Network effects — why every new station makes every operator happier."
+    "id": "PS-10",
+    "title": "Satellite mission designer",
+    "area": "Spacecraft design",
+    "background": "University satellite teams repeatedly calculate link budgets, power balance, mass allocation and ground-station contacts across spreadsheets. A design change can make several linked assumptions invalid.",
+    "challenge": "Design a guided mission-design tool where teams select an orbit and payload configuration, receive linked engineering estimates and feasibility warnings, and generate a versioned design record that updates when assumptions change.",
+    "points": [
+      "Wizard flow for orbit, payload and subsystem inputs.",
+      "Power, mass and link-budget calculations with visible assumptions and units.",
+      "Feasibility warnings that identify the constraint and show the calculation behind it.",
+      "Version history showing which inputs changed and how outputs were affected."
     ],
-    "headsUp": "Round 2 will hand you a conflict scenario with no clean solution. Your optimizer's behavior when it can't satisfy everyone is the test."
-  },
-  {
-    "id": "OBX-11",
-    "name": "NavShield",
-    "title": "Navigation Through GNSS Dead Zones",
-    "track": "Navigation & GNSS",
-    "difficulty": "Hard",
-    "background": "The moment a car enters a tunnel or a canyon, navigation dies: the map freezes, then jumps. Cheap phone sensors could bridge the gap by dead reckoning, but raw phone IMUs drift within seconds. The gap between \"phone-grade sensors\" and \"usable accuracy\" is an AI problem — and whoever solves it owns navigation in every parking garage on Earth.",
-    "challenge": "Pitch a system that lets an ordinary smartphone keep navigating accurately through GNSS dead zones using only its own motion sensors plus the road map — and prove it with data, not vibes.",
-    "slides": [
-      "The scale of GNSS-denied driving (tunnel lengths, parking structures, urban canyons).",
-      "The demo path — vehicle icon gliding through a tunnel with no signal, smoothly.",
-      "Your sensor-fusion architecture (IMU filtering, AI speed estimation, map matching with road constraints).",
-      "How you'd measure your own accuracy (drift % over distance) and which public dataset you'd train on.",
-      "Who needs this (mapping apps, fleets, autonomous delivery) and the SDK distribution model."
-    ],
-    "headsUp": "Round 2 will cut GNSS mid-run at a moment you don't choose, on data you've never seen. Your drift number must be honest and reproducible."
-  },
-  {
-    "id": "OBX-12",
-    "name": "ClockWise",
-    "title": "Navigation Satellite Health Forecasting",
-    "track": "Navigation & GNSS",
-    "difficulty": "Hard",
-    "background": "Every GPS fix depends on each satellite broadcasting accurate clock and orbit parameters. Between uploads, small errors grow — and predicting that growth is how operators keep fleets healthy and users unaware. It's a pure time-series forecasting problem hiding inside a national infrastructure.",
-    "challenge": "Pitch an analytics platform that ingests navigation broadcast data, models the error build-up per satellite, forecasts it forward, and turns forecasts into operational advice: which satellites are drifting, how fast, and when do they need attention?",
-    "slides": [
-      "What a nanosecond of clock error costs in meters of position error (do the math on the slide).",
-      "The analyst's dashboard — per-satellite error curves, forecasts, health tiers.",
-      "Your forecasting approach (classical vs. learned) and how you'd validate honestly (backtesting).",
-      "Data reality: broadcast formats, ground-truth products, parsing challenges.",
-      "Who consumes this (control segments, GNSS receiver makers, augmentation services)."
-    ],
-    "headsUp": "Round 2 will hand you a navigation file from a constellation you didn't demo, and change your forecast horizon mid-pitch. Constellation-agnosticism is the bar."
-  },
-  {
-    "id": "OBX-13",
-    "name": "Astrovate",
-    "title": "Offline Astronaut Companion",
-    "track": "Human Spaceflight",
-    "difficulty": "Medium",
-    "background": "On a deep-space mission, an astronaut's nearest support is minutes of light-delay away — and their day includes isolation, workload, disrupted sleep, and protocol-heavy work. Cloud AI companions are useless there: no bandwidth, no privacy guarantees, no latency budget. Wellbeing support must live on the spacecraft, entirely offline.",
-    "challenge": "Pitch a fully offline AI companion for astronaut wellbeing: it listens and talks, runs guided check-ins, tracks mood and stress over weeks, flags early decline, and never sends a single packet to the internet.",
-    "slides": [
-      "The communication-delay reality (Moon: seconds; Mars: minutes to tens of minutes) and what that means for support.",
-      "The companion experience — voice-first, warm, not a medical form.",
-      "The offline architecture: local speech models, local conversation brain, local memory — and how \"local memory\" can still be good memory.",
-      "How wellbeing trends are modeled (what signals, what baselines, what counts as \"decline\").",
-      "The trust story — privacy, forget/delete rights, and why mission psychologists would accept it."
-    ],
-    "headsUp": "Round 2 will turn off your network and hide your screen. If anything in your stack calls the cloud, this round ends for you."
-  },
-  {
-    "id": "OBX-14",
-    "name": "ExStep",
-    "title": "Onboard Experiment Procedure Monitor",
-    "track": "Human Spaceflight",
-    "difficulty": "Hard",
-    "background": "When astronauts run scientific experiments on a station, every step is choreographed. Ground control can't watch in real time — bandwidth is precious and light-delay is real. A camera-based AI that quietly tracks which step the astronaut is on, validates the sequence, and speaks up when something is skipped would de-risk every experiment — but it must run entirely on-board, and it must adapt to new experiments without a team of engineers.",
-    "challenge": "Pitch an experiment-procedure monitor: define an experiment as an ordered list of steps; a fixed camera watches the work area; computer vision tracks progress, suggests the next step, and voice-alerts on deviations — all local, all explainable.",
-    "slides": [
-      "A real experiment workflow and what a skipped step costs.",
-      "The monitor UI — live video with overlays, the step checklist, the alert feed.",
-      "Your perception stack (object detection, pose, hand-object interaction) and the state machine that turns perception into \"current step.\"",
-      "How a new experiment gets defined — your step-definition format — and why no retraining should be needed.",
-      "From one payload to every payload: the platform play."
-    ],
-    "headsUp": "Round 2 will announce a new experiment on stage and expect your system to absorb it by configuration. If your steps are hardcoded, there is nothing to configure."
-  },
-  {
-    "id": "OBX-15",
-    "name": "VitalOrbit",
-    "title": "Crew Health Digital Twin",
-    "track": "Human Spaceflight",
-    "difficulty": "Medium",
-    "background": "During a mission, crew physiology is monitored continuously — heart rate, sleep, activity, cabin events, exercise loads — but the data arrives as disconnected device exports. A flight surgeon reconstructing \"why does Astronaut 2 look off this week?\" is doing forensic archaeology across five systems.",
-    "challenge": "Pitch a crew-health cockpit: live vitals streams correlated with mission events (EVAs, storms, sleep shifts), per-person baselines, anomaly flags with explanations, and role-based privacy — the dashboard a flight surgeon would actually run.",
-    "slides": [
-      "Mission medicine's data problem (real examples: sleep studies on ISS, EVA recovery).",
-      "The cockpit — crew grid, individual timeline, event overlays.",
-      "Your anomaly logic (personal baselines vs. population, event correlation) and why explanations matter more than scores in medicine.",
-      "Data ingestion (wearables formats, live streams) and latency reality.",
-      "The privacy architecture — who sees raw data vs. status, and the audit story."
-    ],
-    "headsUp": "Round 2 will stream live vitals, inject surprise events, and try to break your access control as two different users. Client-side-only privacy will be exposed."
-  },
-  {
-    "id": "OBX-16",
-    "name": "OrbitExchange",
-    "title": "Satellite Data Marketplace",
-    "track": "Commerce, Safety & Data",
-    "difficulty": "Medium",
-    "background": "India's satellite data is powerful and increasingly open — and scattered. Bhuvan, MOSDAC, VEDAS, and commercial constellations all live in different portals with different licenses, formats, and price sheets. A startup that wants imagery over one district spends days discovering what exists, and learns licensing rules the hard way.",
-    "challenge": "Pitch a marketplace for satellite data: providers list catalogs with coverage maps and licensing; buyers search by area and time, preview, license, and download — with entitlements, usage metering, and real money flow.",
-    "slides": [
-      "The discovery-to-license gap, with a real \"we couldn't get the data\" story.",
-      "The buyer's search (draw an area → results with previews) and the provider's listing dashboard.",
-      "The entitlement model — what a \"license\" technically is in your system, and how downloads are controlled.",
-      "Catalog ingestion (open STAC data + commercial listings) and the metering/billing stack.",
-      "The two-sided growth loop and why entitlements are the moat."
-    ],
-    "headsUp": "Round 2 will attack your entitlement system as three different adversarial users. If \"license\" is just a button, it will show."
-  },
-  {
-    "id": "OBX-17",
-    "name": "SpaceWx Sentinel",
-    "title": "Space Weather Alerting",
-    "track": "Commerce, Safety & Data",
-    "difficulty": "Medium",
-    "background": "Solar flares, coronal mass ejections, and geomagnetic storms degrade GPS, endanger satellites, black out HF radio, and stress power grids. Public agencies publish excellent raw data — but a logistics fleet, a satellite operator, and a grid engineer each need a different translation of the same storm.",
-    "challenge": "Pitch a space-weather alert service where customers register their assets, and the platform converts raw solar-geophysical indices into asset-specific impact forecasts and alerts — delivered where they work, with proof of delivery.",
-    "slides": [
-      "The cost of being surprised by space weather (a named storm is your hero).",
-      "The alert — what a \"GNSS scintillation warning for your precision-ag fleet\" looks like versus a satellite drag advisory.",
-      "Your impact engine: index → asset class → severity → action; where thresholds come from.",
-      "The live data pipeline (public feeds) and delivery reliability (channels, retries).",
-      "Subscriptions per asset class — the pricing model writes itself."
-    ],
-    "headsUp": "Round 2 will replay a historical storm through your engine and compare your alerts against an answer key you never see. Generic broadcasts score zero."
-  },
-  {
-    "id": "OBX-18",
-    "name": "TestNova",
-    "title": "Electronics Screening Intelligence",
-    "track": "Commerce, Safety & Data",
-    "difficulty": "Medium",
-    "background": "Space-grade electronics endure days of burn-in screening at elevated temperatures, with parameters measured at intervals. Parts that fail limits get rejected; the dangerous ones pass every absolute limit while drifting suspiciously — and fail later, in orbit, catastrophically. Catching drifters is a statistical pattern-recognition problem that today is done by intuition.",
-    "challenge": "Pitch a screening-analytics product: it ingests test-campaign data, flags parts that behave anomalously relative to their lot (not just vs. datasheet limits), forecasts end-of-burn-in values from early measurements, and explains every flag to a QA inspector who must sign off.",
-    "slides": [
-      "The latent-defect problem and one sobering in-orbit failure story.",
-      "The inspector's screen — the flagged part, its curve, and the reason card.",
-      "Your two engines: lot-relative outlier detection and drift forecasting — with the cost asymmetry (missing a defective part is far worse than a false alarm) designed into scoring.",
-      "Data handling (measurement files, messy real-world formats) and explainability (SHAP or honest statistics).",
-      "Deployment into a QA workflow — approvals, audit trails, and why auditors will love you."
-    ],
-    "headsUp": "Round 2 holds a labeled ground-truth set you never see, and scores your flags with false negatives penalized 4×. Confidence without honesty is expensive here."
-  },
-  {
-    "id": "OBX-19",
-    "name": "LunarOps Planner",
-    "title": "Lunar South-Pole Mission Suite",
-    "track": "Commerce, Safety & Data",
-    "difficulty": "Hard",
-    "background": "The lunar south pole is where everyone wants to land — water ice lies in permanently shadowed craters — and it's a planning nightmare: two-week nights, terrain that swallows solar power, Earth that keeps setting below the horizon. Mission planning there is an integrated optimization problem, currently solved in disconnected scripts.",
-    "challenge": "Pitch a mission-planning suite: pick a landing site, and the platform simulates illumination and solar power over the mission, computes Earth-communication windows, plans rover traverses across real terrain, and flags every constraint violation before anything leaves the ground.",
-    "slides": [
-      "Why the south pole (the ice) and why it's brutal (the math of its day/night).",
-      "The planner view — terrain with the sun path, the traverse, the constraint flags.",
-      "Your simulation engines (illumination geometry, power budget, comm windows, path planning) and how they share state.",
-      "The data (lunar DEMs, orbiter mosaics) and honest modeling assumptions.",
-      "Who plans missions with this (agencies, universities, student teams) and the simulation-as-a-service angle."
-    ],
-    "headsUp": "Round 2 will announce a landing site you've never considered and hand you the terrain file on the spot. Sites memorized in Round 1 are worthless; engines that compute are not."
-  },
-  {
-    "id": "OBX-20",
-    "name": "CubeSat Forge",
-    "title": "Mission Design Wizard",
-    "track": "Commerce, Safety & Data",
-    "difficulty": "Medium",
-    "background": "University teams spend months in spreadsheet purgatory designing cube-satellites: link budgets, power balance, mass allocation, ground-station contacts — re-derived by hand for every design change, and often wrong. The knowledge exists; the tooling is scattered in PDFs and course notes.",
-    "challenge": "Pitch a guided mission-design wizard: a team picks orbit and payloads, the platform computes link budgets, power and mass balance, ground coverage and contact windows — validates feasibility with honest red flags — and generates a versioned mission design document that updates as the design evolves.",
-    "slides": [
-      "Where university missions actually fail (budget arithmetic, not rocket science).",
-      "The wizard flow — and the \"red flag\" moment where the tool says this design is infeasible, here's why.",
-      "Your engineering engines (link budget, power/energy, mass, coverage) and how every number stays traceable to its formula.",
-      "Versioning: what a \"design diff\" shows and why teams will fight over it.",
-      "The education moat — explainers on every quantity — and the scale path (1U to 27U, then smallsats)."
-    ],
-    "headsUp": "Round 2 will inflate your payload's mass and power budget live and expect your wizard to argue back with recomputed numbers. Static budgets will collapse politely."
+    "readiness": "Round 2 may change payload mass or power requirements live. All dependent budgets should recompute and explain what became infeasible."
   }
 ]

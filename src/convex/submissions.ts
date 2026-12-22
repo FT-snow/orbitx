@@ -86,7 +86,7 @@ export const save = internalMutation({
     const members = args.members.map((m) => m.trim().slice(0, 80)).filter(Boolean).slice(0, 10);
     if (!teamName) return { ok: false, error: "Enter your team name" };
     if (!members.length) return { ok: false, error: "Enter your team members" };
-    if (!/^OBX-(0[1-9]|1\d|20)$/.test(args.problemId)) return { ok: false, error: "Choose your problem statement" };
+    if (!/^PS-([1-9]|10)$/.test(args.problemId)) return { ok: false, error: "Choose your problem statement" };
     if (team.problemId && team.problemId !== args.problemId) {
       return { ok: false, error: `Your team is locked to ${team.problemId} for all three rounds` };
     }

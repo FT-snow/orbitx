@@ -40,14 +40,15 @@ body { background: var(--bg); color: var(--ink); }
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: -0.01em;
+  word-spacing: 0.08em;
   line-height: 0.9;
 }
 
 .step-head { font-size: clamp(2.75rem, 1.2rem + 5.4vw, 6rem); }
 
 .wordmark {
-  /* 0.375 fits "ORBITX" to the page width less its margins. */
-  font-size: calc((100vw - 2.5rem) * 0.375);
+  /* 0.372 fits "ORBITX" to the page width less its margins. */
+  font-size: calc((100vw - 2.5rem) * 0.372);
   line-height: 0.72;
   letter-spacing: 0;
   margin-left: -0.018em;
@@ -55,13 +56,15 @@ body { background: var(--bg); color: var(--ink); }
 }
 
 @media (min-width: 48rem) {
-  .wordmark { font-size: calc((100vw - 4rem) * 0.375); }
+  .wordmark { font-size: calc((100vw - 4rem) * 0.372); }
 }
 
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+  white-space: nowrap;
   min-height: 44px;
   padding: 0.6rem 1.25rem;
   font-weight: 600;
@@ -88,6 +91,22 @@ body { background: var(--bg); color: var(--ink); }
 
 .hairline { height: 1px; width: 100%; background: var(--line-soft); }
 
+/* The word starts below the menu at any height. On tall screens it drops so it
+   sits on the horizon, and Earth is placed from the word, not the other way round. */
+.hero {
+  --menu: 4.5rem;
+  --word: 27vw;
+  --top: max(calc(var(--menu) + 2rem), calc(60svh - var(--word)));
+  min-height: max(100svh, calc(var(--top) + var(--word) + 15rem));
+}
+/* Padding keeps the round tops and bottoms of the letters inside the reveal mask. */
+.hero-word { top: calc(var(--top) - 1vw); padding-block: 1vw; }
+.hero-earth { top: calc(var(--top) + var(--word) - 17svh); }
+@media (min-width: 48rem) {
+  .hero { min-height: max(100svh, calc(var(--top) + var(--word) + 10rem)); }
+  .hero-earth { top: calc(var(--top) + var(--word) - 13vw); }
+}
+
 @keyframes blink { 0%, 60% { opacity: 1; } 61%, 100% { opacity: 0.4; } }
 .blink { animation: blink 1.4s steps(1) infinite; }
 
@@ -96,9 +115,10 @@ body { background: var(--bg); color: var(--ink); }
 @keyframes drift { from { transform: scale(1.12); } to { transform: scale(1); } }
 .rise { animation: rise 1.3s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .appear { animation: appear 0.8s 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.swap { animation: appear 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .drift { animation: drift 16s cubic-bezier(0.2, 0.6, 0.2, 1) both; transform-origin: 50% 30%; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .rise, .appear, .drift, .blink { animation: none; }
+  .rise, .appear, .swap, .drift, .blink { animation: none; }
 }

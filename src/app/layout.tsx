@@ -11,6 +11,7 @@ const archivo = Archivo({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://orbitx-hackathon.vercel.app"),
   title: { default: "OrbitX | A three-round space hackathon", template: "%s | OrbitX" },
   description:
     "Pick one space problem statement and carry it through three rounds: idea deck, working prototype and grand finale.",

@@ -12,7 +12,7 @@ export default defineSchema({
     attendance: v.optional(v.boolean()), // checked in at the desk
     leaderEmail: v.optional(v.string()), // the leader's Unstop Gmail, lowercased; used for Google sign-in
     members: v.optional(v.array(v.string())),
-    problemId: v.optional(v.string()), // "OBX-01"; fixed across all three rounds
+    problemId: v.optional(v.string()), // "PS-1"; fixed across all three rounds
     mode: v.optional(v.string()), // "online" | "offline"
     ideaDeckUrl: v.optional(v.string()), // Round 1 deck, imported from Unstop
     stage: v.optional(v.number()), // highest round the team has reached; unset means 1

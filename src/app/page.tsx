@@ -3,25 +3,34 @@ import Link from "next/link";
 import GsapScroller from "@/components/gsap-scroller";
 import { MissionProvider } from "@/components/mission";
 import ProblemBrowser from "@/components/problem-browser";
-import { Rounds, Slides } from "@/components/rounds";
+import Rounds from "@/components/rounds";
 import SiteFooter from "@/components/site-footer";
 import earthLimb from "@/images/earth-limb.jpg";
 
-const RUBRIC: [number, string][] = [
-  [30, "Solution concept: novelty and fit"],
-  [25, "Feasibility in a 48-hour build"],
-  [20, "Problem clarity and correct space science"],
-  [15, "Impact and potential as a paid product"],
-  [10, "Deck quality and pitch"],
+const RUBRIC = [
+  { points: 30, label: "Solution concept", detail: "Novelty and fit", size: "text-[7.5rem] md:text-[13rem]" },
+  { points: 25, label: "Feasibility", detail: "Can it be built in 48 hours?", size: "text-[6.25rem] md:text-[10.75rem]" },
+  { points: 20, label: "Problem clarity", detail: "Correct space science", size: "text-[5rem] md:text-[8.5rem]" },
+  { points: 15, label: "Impact", detail: "SaaS potential", size: "text-[3.75rem] md:text-[6.5rem]" },
+  { points: 10, label: "The deck itself", detail: "Clear and complete", size: "text-[2.75rem] md:text-[4.5rem]" },
+];
+
+const SLIDES = [
+  ["The problem", "Who is affected, what fails today and why it matters in space. Include one credible statistic or case study."],
+  ["Our solution", "The product in one sentence, with two or three wireframes of the key screens."],
+  ["How it works", "An architecture or data-flow diagram. Explain what the algorithms, models, simulation or optimization do."],
+  ["Feasibility and team", "Technology stack, datasets and APIs, who owns what, and a realistic 48-hour build plan."],
+  ["Impact and beyond", "Target users, measurable value, how it gets adopted or earns recurring revenue, and the roadmap."],
 ];
 
 const FAQ = [
   ["When is it? What are the prizes?", "Dates, team size and prizes have not been announced yet."],
-  ["Can we switch problems later?", "No. The problem statement you pick for your idea deck stays with you in Round 2 and Round 3."],
-  ["Can we build during Round 1?", "No. Round 1 judges the idea only, and a built product or demo is not allowed. Round 2 adds requirements you will not have seen, so plan for change instead."],
+  ["Can we add a team slide?", "Yes. One optional team introduction can go at the start of the deck, with names, roles and a short introduction. That makes six slides at most, with no appendices."],
+  ["Is there a pitch in Round 1?", "No. There is no presentation or Q&A. The PDF you submit is your complete entry, so it has to explain itself."],
+  ["Can we switch problems later?", "No. The problem you choose in Round 1 continues into Rounds 2 and 3."],
+  ["Can we build during Round 1?", "Do not submit a product or prototype in Round 1. It judges understanding and planning. Exact Round 2 requirements are revealed when that round starts, so design for change."],
   ["Where do we submit?", "Round 1 goes through Unstop. Round 2 goes through this site, after you sign in with your team login."],
-  ["Why was our deck link rejected?", "The judges could not have opened it. In Google Drive, set access to Anyone with the link, then submit again."],
-  ["Do we have to travel for Round 2?", "Round 2 runs online and offline, and both groups are judged together. Round 3 is offline only."],
+  ["Why was our deck link rejected?", "In Round 2, the judges must be able to open your deck. In Google Drive, set access to Anyone with the link, then submit again."],
 ];
 
 export default function Home() {
@@ -29,29 +38,32 @@ export default function Home() {
     <MissionProvider>
       <GsapScroller />
       <main>
-        <section className="relative h-svh min-h-[620px] overflow-hidden bg-black">
-          <div className="absolute inset-x-0 bottom-0 h-[62%] overflow-hidden">
+        <section className="hero relative overflow-hidden bg-black">
+          <header className="relative z-10 flex h-[4.5rem] items-center justify-between gap-4 px-5 font-medium whitespace-nowrap md:px-8">
+            <nav aria-label="Main" className="flex gap-5 md:gap-7">
+              <a href="#problems" className="py-2.5 hover:text-flux">Problems</a>
+              <a href="#rounds" className="hidden py-2.5 hover:text-flux min-[380px]:block">Rounds</a>
+              <a href="#judging" className="hidden py-2.5 hover:text-flux sm:block">Judging</a>
+              <a href="#questions" className="hidden py-2.5 hover:text-flux sm:block">Questions</a>
+            </nav>
+            <div className="flex gap-5 md:gap-7">
+              <Link href="/admin/login" className="py-2.5 hover:text-flux">Organizers</Link>
+              <Link href="/login" className="py-2.5 hover:text-flux">Team login</Link>
+            </div>
+          </header>
+
+          <div className="hero-earth absolute inset-x-0 bottom-0 overflow-hidden">
             <Image src={earthLimb} alt="The curve of Earth seen from the International Space Station" fill priority sizes="100vw" className="drift object-cover object-top" />
             <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/30 to-transparent" />
           </div>
 
-          <header className="relative flex items-center justify-between px-5 py-4 md:px-8">
-            <nav aria-label="Main" className="flex gap-6 font-medium">
-              <a href="#problems" className="py-2 hover:text-flux">Problems</a>
-              <a href="#rounds" className="py-2 hover:text-flux">Rounds</a>
-              <a href="#judging" className="py-2 hover:text-flux">Judging</a>
-              <a href="#questions" className="hidden py-2 hover:text-flux sm:block">Questions</a>
-            </nav>
-            <Link href="/login" className="py-2 font-medium hover:text-flux">Team login</Link>
-          </header>
-
-          <div className="absolute inset-x-0 bottom-[43%] overflow-hidden px-5 md:px-8">
-            <h1 className="font-display wordmark rise pt-[1vw]">OrbitX</h1>
+          <div className="hero-word absolute inset-x-0 overflow-hidden px-5 md:px-8">
+            <h1 className="font-display wordmark rise">OrbitX</h1>
           </div>
 
-          <div className="appear absolute inset-x-5 bottom-8 flex flex-col gap-6 md:inset-x-8 md:flex-row md:items-end md:justify-between">
-            <p className="max-w-[34ch] text-xl font-medium md:text-2xl">
-              A space hackathon in three rounds. Pick one problem and take it from idea deck to working product to the stage.
+          <div className="appear absolute inset-x-5 bottom-7 flex flex-col gap-5 md:inset-x-8 md:flex-row md:items-end md:justify-between">
+            <p className="max-w-[38ch] text-xl font-medium md:text-2xl">
+              A space hackathon in three rounds. Pick one problem and take it from idea to working product to the stage.
             </p>
             <a href="#problems" className="btn btn-signal self-start px-7 text-lg md:self-auto">Pick your problem</a>
           </div>
@@ -61,30 +73,41 @@ export default function Home() {
           <div className="mb-12 grid gap-6 lg:grid-cols-12 lg:items-end">
             <h2 className="font-display step-head lg:col-span-7" data-reveal>Pick one problem</h2>
             <p className="max-w-[44ch] text-lg lg:col-span-5" data-reveal>
-              There are 20 problem statements. Choose carefully, because the one you pick stays with your team until the finale.
+              Ten space-technology problems, each buildable in a hackathon. The one you pick stays with your team until the finale.
             </p>
           </div>
           <ProblemBrowser />
         </section>
 
-        <section id="rounds" className="px-5 py-24 md:px-8 md:py-36">
+        <section id="rounds">
           <Rounds />
         </section>
 
-        <section id="judging" className="on-signal bg-flux px-5 py-24 text-black md:px-8 md:py-36">
+        <section id="judging" className="on-signal relative bg-flux px-5 py-24 text-black md:px-8 md:py-36">
           <h2 className="font-display step-head" data-reveal>Round 1 is out of 100</h2>
-          <div className="mt-14 grid gap-16 lg:grid-cols-12 lg:gap-6">
-            <ul className="space-y-6 lg:col-span-7">
-              {RUBRIC.map(([points, label]) => (
-                <li key={label} className="flex items-center gap-6" data-reveal>
-                  <span className="font-display w-[1.15em] shrink-0 text-7xl tabular-nums md:text-8xl">{points}</span>
-                  <span className="text-xl font-medium md:text-2xl">{label}</span>
+          <ul className="mt-14 flex flex-wrap items-end gap-x-10 gap-y-8 lg:justify-between">
+            {RUBRIC.map(({ points, label, detail, size }) => (
+              <li key={label} data-reveal>
+                <p className={`font-display tabular-nums ${size}`} style={{ lineHeight: 0.8 }}>{points}</p>
+                <p className="mt-4 text-xl font-semibold">{label}</p>
+                <p>{detail}</p>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-24 grid gap-10 md:mt-32 lg:grid-cols-12 lg:gap-6">
+            <div className="lg:col-span-4" data-reveal>
+              <h3 className="font-display text-5xl md:text-6xl">Your five slides</h3>
+              <p className="mt-5 max-w-[34ch] text-lg">One PDF, up to 10 MB. You can add a team introduction at the start.</p>
+            </div>
+            <ol className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:col-span-8">
+              {SLIDES.map(([title, text]) => (
+                <li key={title} data-reveal>
+                  <p className="text-2xl font-semibold">{title}</p>
+                  <p className="mt-2 max-w-[42ch] text-lg">{text}</p>
                 </li>
               ))}
-            </ul>
-            <div className="lg:col-span-5" data-reveal>
-              <Slides />
-            </div>
+            </ol>
           </div>
         </section>
 

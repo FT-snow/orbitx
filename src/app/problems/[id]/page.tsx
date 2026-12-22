@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChooseButton, MissionProvider } from "@/components/mission";
 import SiteFooter from "@/components/site-footer";
-import { PROBLEMS, SLIDE_TITLES, problemById, problemPath, trackByName } from "@/lib/problems";
+import { PROBLEMS, deckFileName, problemById, problemPath } from "@/lib/problems";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -16,13 +16,12 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const problem = problemById((await params).id);
-  return problem ? { title: `${problem.id} ${problem.name}`, description: problem.title } : {};
+  return problem ? { title: `${problem.id} ${problem.title}`, description: problem.challenge } : {};
 }
 
 export default async function ProblemPage({ params }: Props) {
   const problem = problemById((await params).id);
   if (!problem) notFound();
-  const track = trackByName(problem.track);
   const next = PROBLEMS[(PROBLEMS.indexOf(problem) + 1) % PROBLEMS.length];
 
   return (
@@ -34,14 +33,11 @@ export default async function ProblemPage({ params }: Props) {
         </header>
 
         <section className="px-5 pt-10 md:px-8">
-          <h1 className="font-display step-head">{problem.name}</h1>
-          <p className="mt-4 text-xl md:text-2xl">{problem.title}</p>
-          <p className="mt-2 text-mut">
-            {problem.id}, {problem.track}, {problem.difficulty.toLowerCase()} difficulty
-          </p>
+          <h1 className="font-display step-head">{problem.title}</h1>
+          <p className="mt-4 text-xl md:text-2xl">{problem.id}: {problem.area}</p>
         </section>
         <div className="relative mt-10 h-[56svh] overflow-hidden">
-          <Image src={track.image} alt={track.alt} fill priority sizes="100vw" className="drift object-cover" />
+          <Image src={problem.image} alt={problem.alt} fill priority sizes="100vw" className="drift object-cover" />
         </div>
 
         <section className="grid gap-14 px-5 py-20 md:px-8 md:py-28 lg:grid-cols-12 lg:gap-6">
@@ -56,26 +52,26 @@ export default async function ProblemPage({ params }: Props) {
             </div>
             <div className="bg-flux p-6 text-black">
               <h2 className="text-2xl font-semibold">Plan for Round 2</h2>
-              <p className="mt-3 max-w-[62ch]">{problem.headsUp}</p>
+              <p className="mt-3 max-w-[62ch]">{problem.readiness}</p>
             </div>
             <ChooseButton id={problem.id} />
           </div>
-          <div className="bg-paper p-6 text-black md:p-10 lg:col-span-5 lg:col-start-8">
-            <h2 className="text-2xl font-semibold">What goes in your five slides</h2>
-            <ol className="mt-6 space-y-6">
-              {problem.slides.map((text, i) => (
-                <li key={SLIDE_TITLES[i]}>
-                  <p className="font-semibold">{SLIDE_TITLES[i]}</p>
-                  <p className="mt-1">{text}</p>
-                </li>
+          <div className="bg-paper p-6 text-black md:p-10 lg:self-start lg:col-span-5 lg:col-start-8">
+            <h2 className="text-2xl font-semibold">What your deck should address</h2>
+            <ul className="mt-6 list-disc space-y-4 pl-5 text-lg">
+              {problem.points.map((point) => (
+                <li key={point}>{point}</li>
               ))}
-            </ol>
+            </ul>
+            <p className="mt-8">
+              Submit five slides as a PDF on Unstop, named <span className="font-semibold whitespace-nowrap">{deckFileName(problem.id)}</span>.
+            </p>
           </div>
         </section>
 
         <Link href={problemPath(next.id)} className="block bg-panel px-5 py-14 transition-colors hover:bg-flux hover:text-black md:px-8">
           <span className="text-lg">Next problem</span>
-          <span className="font-display step-head mt-2 block">{next.name}</span>
+          <span className="font-display step-head mt-2 block">{next.title}</span>
         </Link>
       </main>
       <SiteFooter />
