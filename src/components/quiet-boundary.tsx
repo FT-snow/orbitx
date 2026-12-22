@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { clearSession } from "@/lib/session";
 
 // Last line of defense: any thrown error (Convex subscription error, render
 // error, transport failure) is caught here and replaced with a quiet recovery
@@ -28,20 +29,23 @@ class QuietBoundary extends React.Component<Props, State> {
       return (
         <main className="min-h-screen flex items-center justify-center px-6">
           <div className="text-center max-w-md">
-            <p className="font-mono text-[10px] tracking-[0.3em] text-flux mb-3">
-              SIGNAL INTERRUPTED
+            <p className="text-base text-flux mb-3">
+              Something went wrong
             </p>
             <p className="font-display text-3xl md:text-4xl mb-6">
-              The line went dead.
+              We lost your session
             </p>
-            <p className="font-mono text-xs text-mut leading-relaxed mb-10">
-              Reconnect to the timeline. Your team credentials remain yours.
+            <p className="text-base text-mut leading-relaxed mb-10">
+              Go back to the home page and sign in again.
             </p>
             <button
-              onClick={() => window.location.replace("/")}
-              className="bg-ink text-bg font-mono text-xs tracking-[0.2em] px-8 py-4 hover:bg-white transition-colors active:scale-[0.98]"
+              onClick={() => {
+                clearSession();
+                window.location.replace("/");
+              }}
+              className="bg-ink text-bg text-base px-8 py-4 hover:bg-white transition-colors active:scale-[0.98]"
             >
-              RECONNECT
+              Go to the home page
             </button>
           </div>
         </main>

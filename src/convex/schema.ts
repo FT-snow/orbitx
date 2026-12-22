@@ -4,25 +4,63 @@ import { v } from "convex/values";
 export default defineSchema({
   teams: defineTable({
     teamName: v.string(), // assigned by the control room when the login is handed out; "" while unassigned
-    teamCode: v.string(), // "TM-001"
+    teamCode: v.string(), // "OX-001"
     passwordHash: v.string(),
     salt: v.string(),
     passwordPlain: v.optional(v.string()), // admin-desk copy; team-facing endpoints never return it
     roomNumber: v.optional(v.string()), // food delivery: room the team is occupying
     attendance: v.optional(v.boolean()), // checked in at the desk
+    leaderEmail: v.optional(v.string()), // the leader's Unstop Gmail, lowercased; used for Google sign-in
+    members: v.optional(v.array(v.string())),
+    problemId: v.optional(v.string()), // "OBX-01"; fixed across all three rounds
+    mode: v.optional(v.string()), // "online" | "offline"
+    ideaDeckUrl: v.optional(v.string()), // Round 1 deck, imported from Unstop
+    stage: v.optional(v.number()), // highest round the team has reached; unset means 1
     createdAt: v.number(),
   })
     .index("by_teamCode", ["teamCode"])
-    .index("by_teamName", ["teamName"]),
+    .index("by_teamName", ["teamName"])
+    .index("by_leaderEmail", ["leaderEmail"]),
 
   admins: defineTable({
-    email: v.string(), // admin1@timelapse.event
+    email: v.string(), // core1@orbitx.event
     passwordHash: v.string(),
     salt: v.string(),
     passwordPlain: v.optional(v.string()), // desk copy; shown to admins only
     name: v.string(),
+    role: v.optional(v.string()), // core | jcc | room; unset means core
+    room: v.optional(v.string()), // room heads only
     createdAt: v.number(),
   }).index("by_email", ["email"]),
+
+  // One Round 2 submission per team, replaced when the team resubmits.
+  submissions: defineTable({
+    teamId: v.id("teams"),
+    deckUrl: v.string(),
+    repoUrl: v.string(),
+    deployUrl: v.string(),
+    updatedAt: v.number(),
+  }).index("by_team", ["teamId"]),
+
+  rubrics: defineTable({
+    round: v.number(), // 1-3
+    criteria: v.array(v.object({ label: v.string(), max: v.number() })),
+    open: v.boolean(), // judges can score only while open
+  }).index("by_round", ["round"]),
+
+  scores: defineTable({
+    round: v.number(),
+    teamId: v.id("teams"),
+    adminId: v.id("admins"),
+    marks: v.array(v.number()),
+    total: v.number(),
+    go: v.boolean(),
+    note: v.string(),
+    updatedAt: v.number(),
+  })
+    .index("by_round", ["round"])
+    .index("by_team", ["teamId"])
+    .index("by_admin_round_team", ["adminId", "round", "teamId"]),
 
   sessions: defineTable({
     tokenHash: v.string(),
@@ -37,8 +75,7 @@ export default defineSchema({
     .index("by_team", ["teamId"])
     .index("by_admin", ["adminId"]),
 
-  // The three competition tracks. No submissions here - teams compete on
-  // external platforms; this app only opens the doors and tracks state.
+  // Timelapse only. Still read by the old production build; remove after OrbitX is live.
   tracks: defineTable({
     key: v.string(), // "unstop" | "hackerrank" | "craftora"
     order: v.number(), // 1-3
@@ -58,6 +95,7 @@ export default defineSchema({
     payLink: v.optional(v.string()),
     foodNote: v.optional(v.string()),
     foodEnabled: v.optional(v.boolean()),
+    submissionsOpen: v.optional(v.boolean()), // Round 2 submission window
     paymentQrId: v.optional(v.id("_storage")),
     paymentEvidenceDriveUrl: v.optional(v.string()),
   }),

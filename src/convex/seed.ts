@@ -1,90 +1,45 @@
 import { v } from "convex/values";
-import { mutation } from "./_generated/server";
-import { hashPassword, makeSalt } from "./lib/hash";
+import { internalMutation } from "./_generated/server";
+import { insertStaff } from "./lib/staff";
+import { audit } from "./lib/auth";
 
-// wipe everything then reseed fresh state.
-// SAFE: only run during setup at event admin request (scripts/seed.ts).
-export const wipeAndSeed = mutation({
-  args: {
-    admin1Password: v.string(),
-    admin2Password: v.string(),
-    unstopUrl: v.optional(v.string()),
-    hackerrankUrl: v.optional(v.string()),
-    craftoraUrl: v.optional(v.string()),
-  },
+const criteria = v.array(v.object({ label: v.string(), max: v.number() }));
+
+const ROUND_1 = [
+  { label: "Problem clarity and space-domain correctness", max: 20 },
+  { label: "Solution concept: novelty and fit", max: 30 },
+  { label: "Feasibility in a 48-hour build", max: 25 },
+  { label: "Impact and SaaS potential", max: 15 },
+  { label: "Deck quality and pitch delivery", max: 10 },
+];
+
+// Run from the CLI only: bunx convex run seed:setup '{"core":4,"jcc":4}'
+// Never deletes anything. The Round 2 rubric is passed in rather than written
+// here because this repository is public.
+export const setup = internalMutation({
+  args: { core: v.number(), jcc: v.number(), round2: v.optional(criteria) },
   handler: async (ctx, args) => {
-    // 1. Wipe all tables
-    const tables = [
-      "teams", "admins", "sessions", "tracks",
-      "config", "menu_items", "orders", "audit_log",
-    ] as const;
-    for (const t of tables) {
-      const rows = await ctx.db.query(t as "teams").collect();
-      for (const r of rows) await ctx.db.delete(r._id);
-    }
-
-    // 2. Create two admins
-    const adminsToCreate = [
-      { email: "admin1@timelapse.event", name: "Admin One", password: args.admin1Password },
-      { email: "admin2@timelapse.event", name: "Admin Two", password: args.admin2Password },
+    const rubrics = [
+      { round: 1, criteria: ROUND_1 },
+      { round: 2, criteria: args.round2 ?? [] },
+      { round: 3, criteria: [] },
     ];
-    for (const a of adminsToCreate) {
-      if (a.password.length < 8) {
-        return { ok: false as const, error: `Admin ${a.email} password must be >= 8 chars` };
-      }
-      const salt = makeSalt();
-      await ctx.db.insert("admins", {
-        email: a.email,
-        name: a.name,
-        passwordHash: hashPassword(a.password, salt),
-        salt,
-        createdAt: Date.now(),
-      });
+    for (const r of rubrics) {
+      const existing = await ctx.db
+        .query("rubrics")
+        .withIndex("by_round", (q) => q.eq("round", r.round))
+        .unique();
+      if (!existing) await ctx.db.insert("rubrics", { ...r, open: false });
     }
-
-    // 3. Seed the three tracks (locked, links set now or later from the desk)
-    const trackSeed = [
-      {
-        key: "unstop",
-        order: 1,
-        name: "Track One",
-        platform: "UNSTOP",
-        url: args.unstopUrl?.trim() ?? "",
-        description: "Reverse engineering challenge hosted on Unstop. Open the link, log into your Unstop account, and compete there.",
-      },
-      {
-        key: "hackerrank",
-        order: 2,
-        name: "Track Two",
-        platform: "HACKERRANK",
-        url: args.hackerrankUrl?.trim() ?? "",
-        description: "Reverse engineering challenge hosted on HackerRank. Open the link, log into your HackerRank account, and compete there.",
-      },
-      {
-        key: "craftora",
-        order: 3,
-        name: "Track Three",
-        platform: "CRAFTORA",
-        url: args.craftoraUrl?.trim() ?? "",
-        description: "Reverse engineering challenge hosted on Craftora. Open the link, log into your Craftora account, and compete there.",
-      },
+    const credentials = [
+      ...(await insertStaff(ctx, "core", args.core)),
+      ...(await insertStaff(ctx, "jcc", args.jcc)),
     ];
-    for (const t of trackSeed) {
-      await ctx.db.insert("tracks", { ...t, status: "locked", updatedAt: Date.now() });
-    }
-
-    // 4. Audit
-    await ctx.db.insert("audit_log", {
-      action: "seed.wipeAndSeed",
+    await audit(ctx, {
+      action: "seed.setup",
       adminLabel: "system",
-      details: "Wiped database and seeded fresh: 2 admins, 3 tracks (locked)",
-      at: Date.now(),
+      details: `Created ${args.core} core and ${args.jcc} JCC login(s)`,
     });
-
-    return {
-      ok: true as const,
-      admins: adminsToCreate.map((a) => ({ email: a.email, password: a.password })),
-      tracks: trackSeed.map((t) => ({ key: t.key, url: t.url })),
-    };
+    return credentials;
   },
 });

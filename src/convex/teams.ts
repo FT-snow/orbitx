@@ -1,6 +1,6 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
-import { requireAdminByToken, requireTeamByToken, audit } from "./lib/auth";
+import { requireAdminByToken, requireStaffByToken, requireTeamByToken, audit } from "./lib/auth";
 import { hashPassword, makeSalt, randomPassword } from "./lib/hash";
 
 // ---------- Admin queries ----------
@@ -20,6 +20,11 @@ export const listAdmin = query({
         passwordPlain: t.passwordPlain ?? "", // admin desk lookup only
         attendance: t.attendance,
         roomNumber: t.roomNumber ?? "",
+        leaderEmail: t.leaderEmail ?? "",
+        problemId: t.problemId ?? "",
+        mode: t.mode ?? "",
+        ideaDeckUrl: t.ideaDeckUrl ?? "",
+        stage: t.stage ?? 1,
         createdAt: t.createdAt,
       })),
     };
@@ -36,20 +41,32 @@ export const summary = query({
       teamName: team.teamName,
       attendance: team.attendance ?? false,
       roomNumber: team.roomNumber ?? "",
+      members: team.members ?? [],
+      problemId: team.problemId ?? "",
+      stage: team.stage ?? 1,
     };
   },
 });
 
-// Internal: used right after login to hydrate admin UI quickly.
-export const countAdmin = query({
-  args: {},
-  handler: async (ctx) => {
-    return { teams: (await ctx.db.query("teams").collect()).length };
+// Attendance only: no passwords, emails or links.
+export const attendanceSheet = query({
+  args: { token: v.string() },
+  handler: async (ctx, args) => {
+    await requireStaffByToken(ctx, args.token, ["core", "room"]);
+    const teams = await ctx.db.query("teams").withIndex("by_teamCode").collect();
+    return {
+      teams: teams.map((t) => ({
+        teamCode: t.teamCode,
+        teamName: t.teamName,
+        roomNumber: t.roomNumber ?? "",
+        present: t.attendance ?? false,
+      })),
+    };
   },
 });
 
 // ---------- Premade login generation ----------
-// Creates N login pairs (TM-xxx + random password), unassigned. The control
+// Creates N login pairs (OX-xxx + random password), unassigned. The control
 // room hands each pair to a team and renames the row with the team name.
 
 export const createLogins = mutation({
@@ -68,14 +85,14 @@ export const createLogins = mutation({
     const existing = await ctx.db.query("teams").withIndex("by_teamCode").collect();
     let maxNum = 0;
     for (const t of existing) {
-      const m = /^TM-(\d+)$/.exec(t.teamCode);
+      const m = /^(?:OX|TM)-(\d+)$/.exec(t.teamCode);
       if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
     }
     let n = Math.max(maxNum + 1, args.startNumber ?? 1);
 
     const credentials: { teamCode: string; password: string }[] = [];
     for (let i = 0; i < count; i++) {
-      const teamCode = `TM-${String(n).padStart(3, "0")}`;
+      const teamCode = `OX-${String(n).padStart(3, "0")}`;
       n++;
       const password = randomPassword();
       const salt = makeSalt();
@@ -98,6 +115,95 @@ export const createLogins = mutation({
     });
 
     return { ok: true as const, credentials };
+  },
+});
+
+// Import shortlisted or registered teams from an Unstop export. A team whose
+// leader email already exists is updated and keeps its login.
+export const importTeams = mutation({
+  args: {
+    token: v.string(),
+    rows: v.array(
+      v.object({
+        teamName: v.string(),
+        leaderEmail: v.string(),
+        members: v.array(v.string()),
+        problemId: v.string(),
+        mode: v.string(),
+        ideaDeckUrl: v.string(),
+        roomNumber: v.string(),
+      })
+    ),
+  },
+  handler: async (ctx, args) => {
+    const admin = await requireAdminByToken(ctx, args.token);
+    if (!args.rows.length || args.rows.length > 500) {
+      return { ok: false as const, error: "Import between 1 and 500 teams at a time" };
+    }
+    const seen = new Set<string>();
+    for (const [i, r] of args.rows.entries()) {
+      const line = `Row ${i + 2}`; // the header is row 1
+      const email = r.leaderEmail.trim().toLowerCase();
+      if (!r.teamName.trim()) return { ok: false as const, error: `${line}: team name is missing` };
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false as const, error: `${line}: leader email is invalid` };
+      if (seen.has(email)) return { ok: false as const, error: `${line}: ${email} appears twice` };
+      seen.add(email);
+      if (r.problemId && !/^OBX-(0[1-9]|1\d|20)$/.test(r.problemId)) {
+        return { ok: false as const, error: `${line}: problem must be OBX-01 to OBX-20` };
+      }
+      if (r.ideaDeckUrl && !/^https:\/\//.test(r.ideaDeckUrl)) {
+        return { ok: false as const, error: `${line}: deck link must start with https://` };
+      }
+    }
+
+    let n = 0;
+    for (const t of await ctx.db.query("teams").collect()) {
+      const m = /^(?:OX|TM)-(\d+)$/.exec(t.teamCode);
+      if (m) n = Math.max(n, parseInt(m[1], 10));
+    }
+    const credentials: { teamCode: string; teamName: string; password: string }[] = [];
+    let updated = 0;
+    for (const r of args.rows) {
+      const leaderEmail = r.leaderEmail.trim().toLowerCase();
+      const existing = await ctx.db
+        .query("teams")
+        .withIndex("by_leaderEmail", (q) => q.eq("leaderEmail", leaderEmail))
+        .first();
+      const fields = {
+        teamName: r.teamName.trim(),
+        leaderEmail,
+        ...(r.members.length ? { members: r.members } : {}),
+        ...(r.problemId ? { problemId: r.problemId } : {}),
+        ...(r.mode ? { mode: r.mode } : {}),
+        ...(r.ideaDeckUrl ? { ideaDeckUrl: r.ideaDeckUrl } : {}),
+        ...(r.roomNumber ? { roomNumber: r.roomNumber } : {}),
+      };
+      if (existing) {
+        await ctx.db.patch(existing._id, fields);
+        updated++;
+        continue;
+      }
+      n++;
+      const teamCode = `OX-${String(n).padStart(3, "0")}`;
+      const password = randomPassword();
+      const salt = makeSalt();
+      await ctx.db.insert("teams", {
+        ...fields,
+        teamCode,
+        passwordHash: hashPassword(password, salt),
+        passwordPlain: password,
+        salt,
+        createdAt: Date.now(),
+      });
+      credentials.push({ teamCode, teamName: fields.teamName, password });
+    }
+    await audit(ctx, {
+      action: "teams.import",
+      adminId: admin._id,
+      adminLabel: admin.email,
+      details: `Imported ${credentials.length} new team(s), updated ${updated}`,
+    });
+    return { ok: true as const, credentials, updated };
   },
 });
 
@@ -129,7 +235,7 @@ export const assignName = mutation({
 export const setAttendance = mutation({
   args: { token: v.string(), teamCode: v.string(), present: v.boolean() },
   handler: async (ctx, args) => {
-    const admin = await requireAdminByToken(ctx, args.token);
+    const admin = await requireStaffByToken(ctx, args.token, ["core", "room"]);
     const code = args.teamCode.trim().toUpperCase();
     const team = await ctx.db
       .query("teams")
@@ -187,6 +293,16 @@ export const deleteLogin = mutation({
       .withIndex("by_team", (q) => q.eq("teamId", team._id))
       .collect();
     for (const s of ss) await ctx.db.delete(s._id);
+    const subs = await ctx.db
+      .query("submissions")
+      .withIndex("by_team", (q) => q.eq("teamId", team._id))
+      .collect();
+    for (const s of subs) await ctx.db.delete(s._id);
+    const scores = await ctx.db
+      .query("scores")
+      .withIndex("by_team", (q) => q.eq("teamId", team._id))
+      .collect();
+    for (const s of scores) await ctx.db.delete(s._id);
     await audit(ctx, {
       action: "teams.deleteLogin",
       adminId: admin._id,

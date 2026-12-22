@@ -1,7 +1,9 @@
 import { v } from "convex/values";
-import { mutation, query } from "./_generated/server";
-import { requireAdminByToken, requireTeamByToken, createSession, hashToken, SESSION_TTL, audit } from "./lib/auth";
+import { action, internalMutation, mutation, query } from "./_generated/server";
+import { internal } from "./_generated/api";
+import { requireAdminByToken, requireStaffByToken, createSession, hashToken, roleOf, SESSION_TTL, audit } from "./lib/auth";
 import { hashPassword, makeSalt, randomPassword } from "./lib/hash";
+import { insertStaff } from "./lib/staff";
 
 export const adminLogin = mutation({
   args: { email: v.string(), password: v.string() },
@@ -26,7 +28,7 @@ export const teamLogin = mutation({
   args: { teamCode: v.string(), password: v.string() },
   handler: async (ctx, args) => {
     const code = args.teamCode.trim().toUpperCase();
-    if (!/^(TM-\d{3,4}|TEAM-\d{5})$/.test(code)) {
+    if (!/^(OX|TM)-\d{3,4}$/.test(code)) {
       return { ok: false as const, error: "Invalid credentials" };
     }
     const team = await ctx.db
@@ -121,9 +123,9 @@ export const resetAdminPassword = mutation({
       .withIndex("by_email", (q) => q.eq("email", email))
       .unique();
     if (!target) return { ok: false as const, error: "Admin not found" };
-    const pw = randomPassword();
+    const pw = randomPassword(12);
     const salt = makeSalt();
-    await ctx.db.patch(target._id, { passwordHash: hashPassword(pw, salt), salt });
+    await ctx.db.patch(target._id, { passwordHash: hashPassword(pw, salt), passwordPlain: undefined, salt });
     const old = await ctx.db
       .query("sessions")
       .withIndex("by_admin", (q) => q.eq("adminId", target._id))
@@ -142,7 +144,7 @@ export const resetAdminPassword = mutation({
 export const changeOwnPassword = mutation({
   args: { token: v.string(), currentPassword: v.string(), newPassword: v.string() },
   handler: async (ctx, args) => {
-    const admin = await requireAdminByToken(ctx, args.token);
+    const admin = await requireStaffByToken(ctx, args.token, ["core", "jcc", "room"]);
     if (hashPassword(args.currentPassword, admin.salt) !== admin.passwordHash) {
       return { ok: false as const, error: "Current password incorrect" };
     }
@@ -150,7 +152,7 @@ export const changeOwnPassword = mutation({
       return { ok: false as const, error: "New password must be at least 8 characters" };
     }
     const salt = makeSalt();
-    await ctx.db.patch(admin._id, { passwordHash: hashPassword(args.newPassword, salt), salt });
+    await ctx.db.patch(admin._id, { passwordHash: hashPassword(args.newPassword, salt), passwordPlain: undefined, salt });
     await audit(ctx, {
       action: "admin.changeOwnPassword",
       adminId: admin._id,
@@ -161,98 +163,118 @@ export const changeOwnPassword = mutation({
   }
 });
 
-export const teamDelete = mutation({
-  args: { token: v.string(), teamCode: v.string() },
-  handler: async (ctx, args) => {
-    const admin = await requireAdminByToken(ctx, args.token);
-    const code = args.teamCode.trim().toUpperCase();
-    const team = await ctx.db
-      .query("teams")
-      .withIndex("by_teamCode", (q) => q.eq("teamCode", code))
-      .unique();
-    if (!team) return { ok: false as const, error: "Team not found" };
-    await ctx.db.delete(team._id);
-    // Delete related rows
-    const or = await ctx.db
-      .query("orders")
-      .withIndex("by_team", (q) => q.eq("teamId", team._id))
-      .collect();
-    for (const o of or) await ctx.db.delete(o._id);
-    const ss = await ctx.db
-      .query("sessions")
-      .withIndex("by_team", (q) => q.eq("teamId", team._id))
-      .collect();
-    for (const s of ss) await ctx.db.delete(s._id);
-    await audit(ctx, {
-      action: "team.delete",
-      adminId: admin._id,
-      adminLabel: admin.email,
-      details: `Deleted team ${code}${team.teamName ? ` (${team.teamName})` : ""}`,
-    });
-    return { ok: true as const };
-  },
-});
-
 export const sessionTtlMs = SESSION_TTL;
 
 // Lightweight identity echo for the admin header. Same object as whoami but server function reuse.
 export const whoamiInternal = query({
   args: { token: v.string() },
   handler: async (ctx, args) => {
-    const admin = await requireAdminByToken(ctx, args.token);
-    return { email: admin.email, name: admin.name };
+    const admin = await requireStaffByToken(ctx, args.token, ["core", "jcc", "room"]);
+    return { email: admin.email, name: admin.name, role: roleOf(admin), room: admin.room ?? "" };
   },
 });
 
 
-// Add a new admin account (existing admin only).
-export const createAdmin = mutation({
-  args: { token: v.string(), email: v.string(), name: v.string(), password: v.string() },
+const STAFF_ROLES = ["core", "jcc", "room"] as const;
+
+// Create a batch of staff logins. Passwords are returned once and stored only as hashes.
+export const createStaff = mutation({
+  args: {
+    token: v.string(),
+    role: v.union(v.literal("core"), v.literal("jcc"), v.literal("room")),
+    count: v.number(),
+    room: v.optional(v.string()),
+  },
   handler: async (ctx, args) => {
     const admin = await requireAdminByToken(ctx, args.token);
-    const email = args.email.trim().toLowerCase();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-      return { ok: false as const, error: "Invalid email format" };
+    if (!Number.isInteger(args.count) || args.count < 1 || args.count > 30) {
+      return { ok: false as const, error: "Count must be between 1 and 30" };
     }
-    if (args.password.length < 8) {
-      return { ok: false as const, error: "Password must be at least 8 characters" };
-    }
-    const existing = await ctx.db
-      .query("admins")
-      .withIndex("by_email", (q) => q.eq("email", email))
-      .unique();
-    if (existing) return { ok: false as const, error: "This admin already exists" };
-    const salt = makeSalt();
-    await ctx.db.insert("admins", {
-      email,
-      name: args.name.trim() || email.split("@")[0],
-      passwordHash: hashPassword(args.password, salt),
-      passwordPlain: args.password,
-      salt,
-      createdAt: Date.now(),
-    });
+    const room = args.room?.trim() ?? "";
+    if (args.role === "room" && !room) return { ok: false as const, error: "Enter the room number" };
+    const credentials = await insertStaff(ctx, args.role, args.count, room);
     await audit(ctx, {
-      action: "admin.createAdmin",
+      action: "staff.create",
       adminId: admin._id,
       adminLabel: admin.email,
-      details: `New admin created: ${email}`,
+      details: `Created ${credentials.map((c) => c.email).join(", ")}`,
+    });
+    return { ok: true as const, credentials };
+  },
+});
+
+export const removeStaff = mutation({
+  args: { token: v.string(), email: v.string() },
+  handler: async (ctx, args) => {
+    const admin = await requireAdminByToken(ctx, args.token);
+    if (admin.email === args.email) return { ok: false as const, error: "You cannot remove your own account" };
+    const target = await ctx.db
+      .query("admins")
+      .withIndex("by_email", (q) => q.eq("email", args.email))
+      .unique();
+    if (!target) return { ok: false as const, error: "Account not found" };
+    const sessions = await ctx.db
+      .query("sessions")
+      .withIndex("by_admin", (q) => q.eq("adminId", target._id))
+      .collect();
+    for (const s of sessions) await ctx.db.delete(s._id);
+    await ctx.db.delete(target._id);
+    await audit(ctx, {
+      action: "staff.remove",
+      adminId: admin._id,
+      adminLabel: admin.email,
+      details: `Removed ${args.email}`,
     });
     return { ok: true as const };
   },
 });
 
-// List admins with desk-visible passwords (admin only).
 export const adminsList = query({
   args: { token: v.string() },
   handler: async (ctx, args) => {
     await requireAdminByToken(ctx, args.token);
     const rows = await ctx.db.query("admins").withIndex("by_email").collect();
     return {
-      admins: rows.map((a) => ({
-        email: a.email,
-        name: a.name,
-        passwordPlain: a.passwordPlain ?? "—",
-      })),
+      admins: rows
+        .map((a) => ({ email: a.email, name: a.name, role: roleOf(a), room: a.room ?? "" }))
+        .sort((a, b) => STAFF_ROLES.indexOf(a.role) - STAFF_ROLES.indexOf(b.role)),
     };
+  },
+});
+
+// ---------- Google sign-in for team leaders ----------
+// Off until GOOGLE_CLIENT_ID is set on the Convex deployment.
+
+export const googleLogin = action({
+  args: { idToken: v.string() },
+  handler: async (ctx, args): Promise<TeamLoginResult> => {
+    const clientId = process.env.GOOGLE_CLIENT_ID;
+    if (!clientId) return { ok: false, error: "Google sign-in is not set up yet" };
+    const res = await fetch(
+      `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(args.idToken)}`
+    );
+    if (!res.ok) return { ok: false, error: "Google sign-in failed. Try again." };
+    const claims = (await res.json()) as { aud?: string; email?: string; email_verified?: string };
+    if (claims.aud !== clientId || claims.email_verified !== "true" || !claims.email) {
+      return { ok: false, error: "Google sign-in failed. Try again." };
+    }
+    return await ctx.runMutation(internal.auth.loginByEmail, { email: claims.email.toLowerCase() });
+  },
+});
+
+type TeamLoginResult =
+  | { ok: true; token: string; teamName: string; teamCode: string }
+  | { ok: false; error: string };
+
+export const loginByEmail = internalMutation({
+  args: { email: v.string() },
+  handler: async (ctx, args): Promise<TeamLoginResult> => {
+    const team = await ctx.db
+      .query("teams")
+      .withIndex("by_leaderEmail", (q) => q.eq("leaderEmail", args.email))
+      .first();
+    if (!team) return { ok: false, error: "No team is registered with this Google account. Use the leader's Unstop Gmail." };
+    const token = await createSession(ctx, { role: "team", teamId: team._id });
+    return { ok: true, token, teamName: team.teamName, teamCode: team.teamCode };
   },
 });

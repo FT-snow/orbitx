@@ -18,7 +18,8 @@ type Item = {
 };
 
 export default function FoodPage() {
-  const token = getToken();
+  const [token, setToken] = useState("");
+  useEffect(() => setToken(getToken()), []);
   if (!token) return null;
   return <FoodPageInner token={token} />;
 }
@@ -170,10 +171,10 @@ function FoodPageInner({ token }: { token: string }) {
         <TopBar />
         <section className="mx-auto flex min-h-[70vh] max-w-3xl items-center px-6 py-20">
           <div className="w-full border border-linesoft px-8 py-14 text-center">
-            <p className="font-mono text-[10px] tracking-[0.3em] text-mut">FOOD ORDERING</p>
+            <p className="text-base text-mut">Food ordering</p>
             <h1 className="mt-4 font-display text-4xl">The menu is not open yet.</h1>
-            <p className="mx-auto mt-5 max-w-md font-mono text-xs leading-relaxed text-mut">
-              The control room will unlock food ordering when the kitchen is ready.
+            <p className="mx-auto mt-5 max-w-md text-base leading-relaxed text-mut">
+              The organizers will unlock food ordering when the kitchen is ready.
             </p>
           </div>
         </section>
@@ -188,9 +189,9 @@ function FoodPageInner({ token }: { token: string }) {
         <section className="mx-auto max-w-3xl px-6 py-24">
           <FadeIn>
             <div className="border border-sage/40 px-8 py-10">
-              <p className="font-mono text-[10px] tracking-[0.3em] text-sage">ORDER CONFIRMED</p>
+              <p className="text-base text-sage">Order confirmed</p>
               <h1 className="mt-4 font-display text-4xl md:text-5xl">Payment proof received.</h1>
-              <p className="mt-5 max-w-xl font-mono text-xs leading-relaxed text-mut">
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-mut">
                 Your order has been recorded. The respective organizers will contact you.
               </p>
             </div>
@@ -211,7 +212,7 @@ function FoodPageInner({ token }: { token: string }) {
       <main className="min-h-screen">
         <TopBar />
         <section className="mx-auto max-w-3xl px-6 py-20">
-          <p className="font-mono text-[10px] tracking-[0.3em] text-mut">FINAL ORDER</p>
+          <p className="text-base text-mut">Final order</p>
           <h1 className="mt-4 font-display text-5xl">Pay and confirm.</h1>
           <OrderSummary
             items={order.items}
@@ -224,37 +225,37 @@ function FoodPageInner({ token }: { token: string }) {
               {qr ? (
                 <img src={qr} alt="Payment QR code" className="h-[200px] w-[200px] bg-white" />
               ) : (
-                <div className="flex h-[200px] w-[200px] items-center justify-center border border-line font-mono text-center text-[10px] text-mut">
-                  PAYMENT QR NOT CONFIGURED
+                <div className="flex h-[200px] w-[200px] items-center justify-center border border-line text-center text-base text-mut">
+                  Payment QR not configured
                 </div>
               )}
             </div>
             <div>
-              <p className="font-mono text-[10px] tracking-[0.25em] text-mut">PAYMENT</p>
-              <p className="mt-3 font-display text-3xl">Rs. {order.total}</p>
-              <p className="mt-3 font-mono text-xs leading-relaxed text-mut">
+              <p className="text-base text-mut">Payment</p>
+              <p className="mt-3 font-display text-3xl">₹{order.total}</p>
+              <p className="mt-3 text-base leading-relaxed text-mut">
                 Pay using the QR code, then upload the screenshot and enter the transaction ID.
               </p>
               <div className="mt-6 space-y-3">
                 <input
                   value={transactionId}
                   onChange={(event) => setTransactionId(event.target.value)}
-                  placeholder="TRANSACTION ID"
-                  className="field w-full px-4 py-3 font-mono text-xs"
+                  placeholder="Transaction ID"
+                  className="field w-full px-4 py-3 text-base"
                 />
                 <input
                   type="file"
                   accept="image/png,image/jpeg,image/webp"
                   onChange={(event) => setScreenshot(event.target.files?.[0] ?? null)}
-                  className="block w-full font-mono text-xs text-mut file:mr-3 file:border file:border-line file:bg-transparent file:px-3 file:py-2 file:font-mono file:text-xs file:text-ink"
+                  className="block w-full text-base text-mut file:mr-3 file:border file:border-line file:bg-transparent file:px-3 file:py-2 file: file:text-base file:text-ink"
                 />
-                {error && <p className="font-mono text-xs text-flux">{error}</p>}
+                {error && <p className="text-base text-flux">{error}</p>}
                 <button
                   onClick={submitPaymentProof}
                   disabled={busy}
-                  className="w-full bg-ink px-5 py-3 font-mono text-xs tracking-[0.2em] text-bg transition-colors hover:bg-white disabled:opacity-40"
+                  className="w-full bg-ink px-5 py-3 text-base text-bg transition-colors hover:bg-white disabled:opacity-40"
                 >
-                  {busy ? "UPLOADING..." : "CONFIRM PAYMENT"}
+                  {busy ? "Uploading..." : "Confirm payment"}
                 </button>
               </div>
             </div>
@@ -268,11 +269,11 @@ function FoodPageInner({ token }: { token: string }) {
     <main className="min-h-screen">
       <TopBar />
       <section className="mx-auto max-w-6xl px-6 pb-16 pt-20">
-        <p className="font-mono text-[10px] tracking-[0.3em] text-mut">{data.restaurantName.toUpperCase()} / TIMELAPSE</p>
-        <h1 className="mt-4 font-display text-6xl tracking-[-0.03em] md:text-8xl">Choose your order.</h1>
-        <p className="mt-5 max-w-xl font-mono text-xs leading-relaxed text-mut">
-          Add items to your team cart. A Rs. 10 delivery charge is added server-side. Review the
-          final order before it is created.
+        <p className="text-base text-mut">{data.restaurantName}</p>
+        <h1 className="mt-4 font-display text-6xl md:text-8xl">Choose your order.</h1>
+        <p className="mt-5 max-w-xl text-base leading-relaxed text-mut">
+          Add items to your team cart. Delivery costs ₹10. Check the order before
+          you confirm, because it cannot be edited afterwards.
         </p>
       </section>
       <div className="mx-auto max-w-6xl px-6"><div className="hairline" /></div>
@@ -280,23 +281,23 @@ function FoodPageInner({ token }: { token: string }) {
       <section className="mx-auto grid max-w-6xl gap-12 px-6 py-16 lg:grid-cols-[1.4fr_0.8fr]">
         <div>
           {sections.length === 0 && (
-            <p className="font-mono text-xs text-mut">The menu is being written. Check back shortly.</p>
+            <p className="text-base text-mut">The menu is being written. Check back shortly.</p>
           )}
           {sections.map(([section, sectionItems]) => (
             <div key={section} className="mb-10">
-              <p className="mb-3 font-mono text-[10px] tracking-[0.3em] text-flux">{section}</p>
+              <p className="mb-3 text-base text-flux">{section}</p>
               <div className="border-t border-linesoft">
                 {sectionItems.map((item) => (
                   <div key={item.order} className="flex items-center justify-between gap-4 border-b border-linesoft py-4">
                     <div className="flex min-w-0 items-center gap-3">
                       <span className={`h-3 w-3 shrink-0 border ${item.veg ? "border-sage" : "border-flux"}`} />
-                      <span className="font-mono text-xs text-ink">{item.name}</span>
+                      <span className="text-base text-ink">{item.name}</span>
                     </div>
                     <div className="flex shrink-0 items-center gap-4">
-                      <span className="font-mono text-xs text-mut">Rs. {item.price}</span>
+                      <span className="text-base text-mut">₹{item.price}</span>
                       <div className="flex items-center border border-line">
                         <button onClick={() => changeQuantity(item.order, -1)} className="px-3 py-2 text-mut hover:text-ink">-</button>
-                        <span className="w-8 text-center font-mono text-xs">{quantities[item.order] ?? 0}</span>
+                        <span className="w-8 text-center text-base">{quantities[item.order] ?? 0}</span>
                         <button onClick={() => changeQuantity(item.order, 1)} className="px-3 py-2 text-mut hover:text-ink">+</button>
                       </div>
                     </div>
@@ -309,16 +310,16 @@ function FoodPageInner({ token }: { token: string }) {
 
         <aside className="self-start lg:sticky lg:top-20">
           <div className="border border-linesoft p-7">
-            <p className="font-mono text-[10px] tracking-[0.3em] text-mut">DELIVERY ROOM</p>
-            <p className="mt-3 font-mono text-[11px] leading-relaxed text-mut">
-              Enter the room your team is in. The control room delivers here.
+            <p className="text-base text-mut">Delivery room</p>
+            <p className="mt-3 text-base leading-relaxed text-mut">
+              Enter the room your team is in. The organizers delivers here.
             </p>
             <div className="mt-4 flex gap-3">
               <input
                 value={roomInput}
                 onChange={(e) => { setRoomInput(e.target.value); setRoomSaved(""); }}
                 placeholder="e.g. A-204"
-                className="field font-mono text-xs px-4 py-3 w-full tracking-wider"
+                className="field text-base px-4 py-3 w-full"
                 spellCheck={false}
               />
               <button
@@ -336,41 +337,41 @@ function FoodPageInner({ token }: { token: string }) {
                   }
                 }}
                 disabled={roomBusy || !roomInput.trim()}
-                className="shrink-0 border border-line px-4 font-mono text-[11px] tracking-[0.2em] text-ink hover:bg-ink hover:text-bg transition-colors disabled:opacity-30"
+                className="shrink-0 border border-line px-4 text-base text-ink hover:bg-ink hover:text-bg transition-colors disabled:opacity-30"
               >
-                {roomBusy ? "SAVING..." : "SUBMIT"}
+                {roomBusy ? "Saving..." : "Submit"}
               </button>
             </div>
-            {roomSaved && <p className="mt-3 font-mono text-[11px] text-sage">ROOM SAVED: {roomSaved}</p>}
-            {roomError && <p className="mt-3 font-mono text-[11px] text-flux">{roomError}</p>}
+            {roomSaved && <p className="mt-3 text-base text-sage">Room saved: {roomSaved}</p>}
+            {roomError && <p className="mt-3 text-base text-flux">{roomError}</p>}
           </div>
           <div className="mt-6 border border-linesoft p-7">
-            <p className="font-mono text-[10px] tracking-[0.3em] text-mut">YOUR CART</p>
+            <p className="text-base text-mut">Your cart</p>
             {cart.lines.length === 0 ? (
-              <p className="mt-6 font-mono text-xs text-mut">Your cart is empty.</p>
+              <p className="mt-6 text-base text-mut">Your cart is empty.</p>
             ) : (
               <div className="mt-6 space-y-3">
                 {cart.lines.map((item) => (
-                  <div key={item.order} className="flex justify-between gap-4 font-mono text-xs">
+                  <div key={item.order} className="flex justify-between gap-4 text-base">
                     <span className="text-mut">{item.qty} x {item.name}</span>
-                    <span>Rs. {item.lineTotal}</span>
+                    <span>₹{item.lineTotal}</span>
                   </div>
                 ))}
               </div>
             )}
             <div className="hairline my-6" />
-            <div className="space-y-2 font-mono text-xs">
-              <div className="flex justify-between text-mut"><span>SUBTOTAL</span><span>Rs. {cart.subtotal}</span></div>
-              <div className="flex justify-between text-mut"><span>DELIVERY</span><span>Rs. {cart.deliveryCharge}</span></div>
-              <div className="flex justify-between pt-2 text-sm"><span>TOTAL</span><span>Rs. {cart.total}</span></div>
+            <div className="space-y-2 text-base">
+              <div className="flex justify-between text-mut"><span>Subtotal</span><span>₹{cart.subtotal}</span></div>
+              <div className="flex justify-between text-mut"><span>Delivery</span><span>₹{cart.deliveryCharge}</span></div>
+              <div className="flex justify-between pt-2 text-sm"><span>Total</span><span>₹{cart.total}</span></div>
             </div>
-            {error && <p className="mt-5 font-mono text-xs text-flux">{error}</p>}
+            {error && <p className="mt-5 text-base text-flux">{error}</p>}
             <button
               onClick={() => { setError(""); setConfirming(true); }}
               disabled={cart.lines.length === 0}
-              className="mt-7 w-full bg-ink px-5 py-4 font-mono text-xs tracking-[0.2em] text-bg transition-colors hover:bg-white disabled:opacity-30"
+              className="mt-7 w-full bg-ink px-5 py-4 text-base text-bg transition-colors hover:bg-white disabled:opacity-30"
             >
-              REVIEW FINAL ORDER
+              Review final order
             </button>
           </div>
         </aside>
@@ -379,14 +380,14 @@ function FoodPageInner({ token }: { token: string }) {
       {confirming && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 px-6" role="dialog" aria-modal="true">
           <div className="w-full max-w-xl border border-line bg-black p-8">
-            <p className="font-mono text-[10px] tracking-[0.3em] text-flux">FINAL CHECK</p>
+            <p className="text-base text-flux">Final check</p>
             <h2 className="mt-3 font-display text-4xl">Is this the final order?</h2>
             <OrderSummary items={cart.lines.map((item) => ({ name: item.name, qty: item.qty, price: item.lineTotal }))} subtotal={cart.subtotal} deliveryCharge={cart.deliveryCharge} total={cart.total} />
-            <p className="mt-5 font-mono text-xs leading-relaxed text-mut">After confirmation, you will receive a payment QR. The order cannot be edited.</p>
-            {error && <p className="mt-4 font-mono text-xs text-flux">{error}</p>}
+            <p className="mt-5 text-base leading-relaxed text-mut">After confirmation, you will receive a payment QR. The order cannot be edited.</p>
+            {error && <p className="mt-4 text-base text-flux">{error}</p>}
             <div className="mt-7 flex gap-3">
-              <button onClick={() => setConfirming(false)} className="flex-1 border border-line px-4 py-3 font-mono text-xs tracking-[0.15em] text-mut hover:text-ink">EDIT CART</button>
-              <button onClick={submitOrder} disabled={busy} className="flex-1 bg-ink px-4 py-3 font-mono text-xs tracking-[0.15em] text-bg hover:bg-white disabled:opacity-40">{busy ? "CREATING..." : "YES, CONFIRM"}</button>
+              <button onClick={() => setConfirming(false)} className="flex-1 border border-line px-4 py-3 text-base text-mut hover:text-ink">Edit cart</button>
+              <button onClick={submitOrder} disabled={busy} className="flex-1 bg-ink px-4 py-3 text-base text-bg hover:bg-white disabled:opacity-40">{busy ? "Creating..." : "Yes, confirm"}</button>
             </div>
           </div>
         </div>
@@ -404,27 +405,27 @@ function FoodPageInner({ token }: { token: string }) {
 
 function OrderSummary({ items, subtotal, deliveryCharge, total }: { items: Array<{ name: string; qty: number; price: number }>; subtotal: number; deliveryCharge: number; total: number }) {
   return (
-    <div className="mt-8 space-y-3 border border-linesoft p-5 font-mono text-xs">
-      {items.map((item) => <div key={item.name} className="flex justify-between gap-4 text-mut"><span>{item.qty} x {item.name}</span><span>Rs. {item.price}</span></div>)}
+    <div className="mt-8 space-y-3 border border-linesoft p-5 text-base">
+      {items.map((item) => <div key={item.name} className="flex justify-between gap-4 text-mut"><span>{item.qty} x {item.name}</span><span>₹{item.price}</span></div>)}
       <div className="hairline my-4" />
-      <div className="flex justify-between text-mut"><span>SUBTOTAL</span><span>Rs. {subtotal}</span></div>
-      <div className="flex justify-between text-mut"><span>DELIVERY</span><span>Rs. {deliveryCharge}</span></div>
-      <div className="flex justify-between pt-2 text-ink"><span>TOTAL</span><span>Rs. {total}</span></div>
+      <div className="flex justify-between text-mut"><span>Subtotal</span><span>₹{subtotal}</span></div>
+      <div className="flex justify-between text-mut"><span>Delivery</span><span>₹{deliveryCharge}</span></div>
+      <div className="flex justify-between pt-2 text-ink"><span>Total</span><span>₹{total}</span></div>
     </div>
   );
 }
 
 function LoadingState() {
-  return <main className="flex min-h-screen items-center justify-center"><p className="blink font-mono text-xs tracking-[0.3em] text-mut">OPENING MENU...</p></main>;
+  return <main className="flex min-h-screen items-center justify-center"><p className="blink text-base text-mut">Opening menu...</p></main>;
 }
 
 function TopBar() {
   return (
     <header className="border-b border-linesoft">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-6 font-mono text-[11px] tracking-[0.2em] text-mut">
-        <Link href="/" className="whitespace-nowrap text-ink hover:text-white">TIMELAPSE</Link>
-        <span className="hidden whitespace-nowrap sm:inline">FOOD COUNTER</span>
-        <Link href="/dashboard" className="whitespace-nowrap hover:text-ink">&lt; TEAM CONSOLE</Link>
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-6 text-base text-mut">
+        <Link href="/" className="whitespace-nowrap text-ink hover:text-white">OrbitX</Link>
+        <span className="hidden whitespace-nowrap sm:inline">Food counter</span>
+        <Link href="/dashboard" className="whitespace-nowrap hover:text-ink">Your team</Link>
       </div>
     </header>
   );

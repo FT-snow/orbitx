@@ -1,143 +1,189 @@
 "use client";
 
-import { useQuery } from "convex/react";
+import { useAction, useMutation, useQuery } from "convex/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { FormEvent, useEffect, useState } from "react";
 import { api } from "@/convex/_generated/api";
+import { PROBLEMS, problemById, problemPath } from "@/lib/problems";
 import { clearSession, getToken } from "@/lib/session";
-import { useMutation } from "convex/react";
-import StatusBadge from "@/components/status-badge";
-import { FadeIn } from "@/components/fade";
-import { ExternalLinkIcon, LockIcon } from "@/components/icons";
-import Typewriter from "@/components/typewriter";
+
+const ROUNDS = ["Idea deck", "Prototype", "Grand finale"];
 
 export default function DashboardPage() {
-  const token = getToken();
+  const [token, setToken] = useState("");
+  useEffect(() => setToken(getToken()), []);
   if (!token) return null;
   return <DashboardInner token={token} />;
 }
 
 function DashboardInner({ token }: { token: string }) {
   const summary = useQuery(api.teams.summary, { token });
-  const tracks = useQuery(api.tracks.listTeam, { token });
+  const submission = useQuery(api.submissions.mine, { token });
   const logout = useMutation(api.auth.logout);
   const router = useRouter();
 
   async function doLogout() {
-    try {
-      await logout({ token });
-    } catch {
-      /* ignore */
-    }
+    await logout({ token }).catch(() => {});
     clearSession();
     router.replace("/login");
   }
 
+  if (!summary || !submission) {
+    return <main className="grid min-h-svh place-items-center"><p className="blink">Loading your team</p></main>;
+  }
+  const problem = problemById(summary.problemId);
+
   return (
-    <main className="min-h-screen">
-      <header className="border-b border-linesoft sticky top-0 bg-black/90 backdrop-blur z-40">
-        <div className="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between font-mono text-[11px] tracking-[0.2em]">
-          <Link href="/" className="text-ink hover:text-white transition-colors">
-            TIMELAPSE
-          </Link>
-          <div className="flex items-center gap-6">
-            <span className="text-mut hidden sm:inline">{summary ? `${summary.teamCode}${summary.teamName ? ` - ${summary.teamName}` : " - UNASSIGNED"}` : ""}</span>
-            <button onClick={doLogout} className="text-mut hover:text-ink transition-colors tracking-[0.15em]">
-              SIGN OUT
-            </button>
-          </div>
+    <main className="mx-auto max-w-6xl px-5 pb-20 md:px-8">
+      <header className="flex items-center justify-between py-4 font-medium">
+        <Link href="/" className="font-display py-2 text-3xl hover:text-flux">OrbitX</Link>
+        <div className="flex gap-6">
+          <Link href="/food" className="py-2 hover:text-flux">Food</Link>
+          <button onClick={doLogout} className="cursor-pointer py-2 hover:text-flux">Sign out</button>
         </div>
       </header>
 
-      {!summary || !tracks ? (
-        <div className="flex items-center justify-center min-h-[60vh]">
-          <p className="blink font-mono text-xs tracking-[0.3em] text-mut">OPENING THE TIMELINE...</p>
-        </div>
-      ) : (
-        <>
-          <section className="max-w-6xl mx-auto px-6 pt-16 pb-12">
-            <FadeIn>
-              <p className="font-mono text-[10px] tracking-[0.3em] text-mut">TEAM CONSOLE</p>
-              <h1 className="mt-4 font-display text-5xl md:text-7xl tracking-[-0.03em]">
-                {summary.teamName || "Unassigned team"}
-              </h1>
-              <div className="mt-6 flex flex-wrap items-center gap-4 font-mono text-[11px] tracking-[0.2em]">
-                <span className="border border-line px-3 py-1.5 text-ink">{summary.teamCode}</span>
-                <span className={`border px-3 py-1.5 ${summary.attendance ? "text-sage border-sage/40" : "text-mut border-line"}`}>
-                  {summary.attendance ? "CHECKED IN" : "NOT CHECKED IN"}
-                </span>
-              </div>
-              <Typewriter
-                text="Three tracks. The control room opens each gate when its clock hits zero."
-                className="font-mono text-xs text-mut mt-8 max-w-xl"
-                speed={30}
-                startDelay={300}
-              />
-            </FadeIn>
-          </section>
+      <h1 className="font-display mt-10 text-6xl break-words md:text-8xl">{summary.teamName || "Your team"}</h1>
+      <p className="mt-4 text-lg">
+        {summary.teamCode}. {summary.attendance ? "Checked in" : "Not checked in yet"}
+        {summary.roomNumber && `, room ${summary.roomNumber}`}.
+      </p>
 
-          <div className="max-w-6xl mx-auto px-6"><div className="hairline" /></div>
+      <ol className="mt-10 grid gap-2 sm:grid-cols-3">
+        {ROUNDS.map((name, i) => {
+          const round = i + 1;
+          const current = summary.stage === round;
+          return (
+            <li key={name} aria-current={current ? "step" : undefined} className={`p-5 ${current ? "bg-flux text-black" : "bg-panel"}`}>
+              <p className="text-xl font-semibold">Round {round}: {name}</p>
+              <p className="mt-1">{current ? "You are here" : summary.stage > round ? "Cleared" : "Not reached"}</p>
+            </li>
+          );
+        })}
+      </ol>
 
-          <section className="max-w-6xl mx-auto px-6 py-14">
-            <p className="font-mono text-[10px] tracking-[0.3em] text-mut mb-6">THE THREE TRACKS</p>
-            <div className="space-y-px bg-linesoft border border-linesoft">
-              {tracks.tracks.map((t) => (
-                <div key={t.key} className="bg-black p-7 md:p-8">
-                  <div className="flex flex-col md:flex-row md:items-center gap-5 md:gap-10">
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-4 flex-wrap">
-                        <span className="font-mono text-[10px] tracking-[0.3em] text-mut">TRACK {String(t.key === "unstop" ? 1 : t.key === "hackerrank" ? 2 : 3).padStart(2, "0")}</span>
-                        <StatusBadge status={t.status} pulse />
-                      </div>
-                      <h2 className="font-display text-3xl md:text-4xl tracking-tight mt-3">{t.platform}</h2>
-                      <p className="font-mono text-xs text-mut leading-[1.9] mt-2 max-w-2xl">
-                        {t.description || "The control room has not written a brief for this track yet."}
-                      </p>
-                    </div>
-                    <div className="shrink-0">
-                      {t.status === "live" && t.url ? (
-                        <a
-                          href={t.url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-3 bg-ink text-bg font-mono text-xs tracking-[0.2em] px-7 py-4 hover:bg-white transition-colors active:scale-[0.98]"
-                        >
-                          OPEN TRACK <ExternalLinkIcon />
-                        </a>
-                      ) : t.status === "closed" ? (
-                        <span className="inline-flex items-center gap-3 border border-line text-mut font-mono text-xs tracking-[0.2em] px-7 py-4">
-                          <LockIcon size={14} /> CLOSED
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-3 border border-line text-mut font-mono text-xs tracking-[0.2em] px-7 py-4">
-                          <LockIcon size={14} /> WAITING FOR SIGNAL
-                        </span>
-                      )}
-                    </div>
-                  </div>
+      <div className="mt-14 grid gap-12 lg:grid-cols-12">
+        <section className="lg:col-span-5">
+          <h2 className="text-2xl font-semibold">{problem ? `${problem.id}: ${problem.name}` : "Your problem statement"}</h2>
+          {problem ? (
+            <>
+              <p className="mt-3 text-lg">{problem.challenge}</p>
+              <Link href={problemPath(problem.id)} className="btn btn-quiet mt-5">Read the full brief</Link>
+            </>
+          ) : (
+            <>
+              <p className="mt-3 text-lg">No problem is linked to your team yet. If you already chose one on Unstop, ask an organizer to add it.</p>
+              <Link href="/#problems" className="btn btn-quiet mt-5">See all problems</Link>
+            </>
+          )}
+        </section>
+
+        <section className="lg:col-span-7">
+          <h2 className="text-2xl font-semibold">Round 2 submission</h2>
+          {summary.stage < 2 ? (
+            <p className="mt-3 text-lg">This opens if your team is shortlisted. Your Round 1 deck goes through Unstop.</p>
+          ) : submission.open ? (
+            <SubmissionForm token={token} summary={summary} current={submission.submission} />
+          ) : (
+            <p className="mt-3 text-lg">
+              {submission.submission ? "Submissions are closed. The judges have your work." : "Submissions are not open right now."}
+            </p>
+          )}
+          {submission.submission && (
+            <dl className="mt-6 space-y-3 bg-panel p-5">
+              {([["Deck", submission.submission.deckUrl], ["Repository", submission.submission.repoUrl], ["Deployment", submission.submission.deployUrl]] as const).map(([label, url]) => (
+                <div key={label}>
+                  <dt className="text-mut">{label}</dt>
+                  <dd><a href={url} target="_blank" rel="noreferrer" className="break-all underline underline-offset-4 hover:text-flux">{url}</a></dd>
                 </div>
               ))}
-            </div>
-          </section>
-
-          <section className="max-w-6xl mx-auto px-6 pb-20">
-            <FadeIn>
-              <Link
-                href="/food"
-                className="group flex items-center justify-between border border-linesoft px-7 py-8 hover:border-line transition-colors"
-              >
-                <div>
-                  <p className="font-mono text-[10px] tracking-[0.3em] text-mut">FOOD COUNTER</p>
-                  <h2 className="font-display text-3xl tracking-tight mt-2">Order for your room.</h2>
-                </div>
-                <span className="font-mono text-xs tracking-[0.2em] text-mut group-hover:text-ink transition-colors">
-                  OPEN MENU →
-                </span>
-              </Link>
-            </FadeIn>
-          </section>
-        </>
-      )}
+              <div>
+                <dt className="text-mut">Last saved</dt>
+                <dd>{new Date(submission.submission.updatedAt).toLocaleString("en-IN")}</dd>
+              </div>
+            </dl>
+          )}
+        </section>
+      </div>
     </main>
+  );
+}
+
+function SubmissionForm({
+  token,
+  summary,
+  current,
+}: {
+  token: string;
+  summary: { teamName: string; members: string[]; problemId: string };
+  current: { deckUrl: string; repoUrl: string; deployUrl: string } | null;
+}) {
+  const submit = useAction(api.submissions.submit);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [saved, setSaved] = useState(false);
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    const text = (name: string) => String(form.get(name) ?? "").trim();
+    setBusy(true);
+    setError("");
+    setSaved(false);
+    try {
+      const res = await submit({
+        token,
+        teamName: text("teamName"),
+        members: text("members").split("\n"),
+        problemId: summary.problemId || text("problemId"),
+        deckUrl: text("deckUrl"),
+        repoUrl: text("repoUrl"),
+        deployUrl: text("deployUrl"),
+      });
+      if (res.ok) setSaved(true);
+      else setError(res.error);
+    } catch {
+      setError("We could not save your submission. Try again.");
+    }
+    setBusy(false);
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="mt-5 space-y-5">
+      <Field label="Team name" name="teamName" defaultValue={summary.teamName} />
+      <label className="block">
+        <span className="font-medium">Team members, one per line</span>
+        <textarea name="members" required rows={4} defaultValue={summary.members.join("\n")} className="field mt-2 w-full px-4 py-3" />
+      </label>
+      {!summary.problemId && (
+        <label className="block">
+          <span className="font-medium">Problem statement from Round 1</span>
+          <select name="problemId" required defaultValue="" className="field mt-2 w-full px-4 py-3">
+            <option value="" disabled>Choose one</option>
+            {PROBLEMS.map((p) => <option key={p.id} value={p.id}>{p.id}: {p.name}</option>)}
+          </select>
+          <span className="mt-2 block text-mut">You cannot change this after you submit.</span>
+        </label>
+      )}
+      <Field label="Deck on Google Drive, up to 10 slides" name="deckUrl" type="url" defaultValue={current?.deckUrl} hint="Set access to Anyone with the link. Private links are rejected." />
+      <Field label="Repository link" name="repoUrl" type="url" defaultValue={current?.repoUrl} />
+      <Field label="Deployment link" name="deployUrl" type="url" defaultValue={current?.deployUrl} />
+      {error && <p role="alert" className="text-flux">{error}</p>}
+      {saved && <p role="status" className="text-sage">Submitted. You can update it until submissions close.</p>}
+      <button type="submit" disabled={busy} className="btn btn-signal w-full text-lg sm:w-auto">
+        {busy ? "Checking your links" : current ? "Update submission" : "Submit to the judges"}
+      </button>
+    </form>
+  );
+}
+
+function Field({ label, hint, ...props }: { label: string; hint?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <label className="block">
+      <span className="font-medium">{label}</span>
+      <input {...props} required className="field mt-2 w-full px-4 py-3" />
+      {hint && <span className="mt-2 block text-mut">{hint}</span>}
+    </label>
   );
 }

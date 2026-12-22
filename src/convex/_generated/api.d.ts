@@ -10,11 +10,14 @@
 
 import type * as auth from "../auth.js";
 import type * as food from "../food.js";
+import type * as judging from "../judging.js";
 import type * as lib_auth from "../lib/auth.js";
 import type * as lib_hash from "../lib/hash.js";
 import type * as lib_sha256 from "../lib/sha256.js";
+import type * as lib_staff from "../lib/staff.js";
 import type * as logs from "../logs.js";
 import type * as seed from "../seed.js";
+import type * as submissions from "../submissions.js";
 import type * as teams from "../teams.js";
 import type * as tracks from "../tracks.js";
 
@@ -27,11 +30,14 @@ import type {
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   food: typeof food;
+  judging: typeof judging;
   "lib/auth": typeof lib_auth;
   "lib/hash": typeof lib_hash;
   "lib/sha256": typeof lib_sha256;
+  "lib/staff": typeof lib_staff;
   logs: typeof logs;
   seed: typeof seed;
+  submissions: typeof submissions;
   teams: typeof teams;
   tracks: typeof tracks;
 }>;

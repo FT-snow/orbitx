@@ -1,31 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Serif, Geist, Geist_Mono } from "next/font/google";
+import { Archivo } from "next/font/google";
 import ConvexClientProvider from "@/components/convex-provider";
 import "./globals.css";
 
-const instrument = Instrument_Serif({
+const archivo = Archivo({
   subsets: ["latin"],
-  weight: "400",
-  variable: "--font-instrument",
-  display: "swap",
-});
-
-const geist = Geist({
-  subsets: ["latin"],
-  variable: "--font-geist",
-  display: "swap",
-});
-
-const geistMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono-geist",
+  axes: ["wdth"],
+  variable: "--font-archivo",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Timelapse",
+  title: { default: "OrbitX | A three-round space hackathon", template: "%s | OrbitX" },
   description:
-    "A Pan India reverse engineering hackathon. Three tracks. One timeline.",
+    "Pick one space problem statement and carry it through three rounds: idea deck, working prototype and grand finale.",
   robots: { index: false, follow: false },
 };
 
@@ -35,14 +23,10 @@ export const viewport: Viewport = {
   themeColor: "#000000",
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${instrument.variable} ${geist.variable} ${geistMono.variable}`}>
-      <body className="antialiased bg-bg text-ink font-ui grain vignette">
+    <html lang="en" className={archivo.variable}>
+      <body className="antialiased bg-bg text-ink font-ui">
         <ConvexClientProvider>{children}</ConvexClientProvider>
       </body>
     </html>

@@ -21,11 +21,11 @@ export function normalizeCode(code: string): string {
   return code.trim().toUpperCase().replace(/\s+/g, "");
 }
 
-export function randomPassword(): string {
+export function randomPassword(length = 8): string {
   const alpha = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  const rnd = new Uint8Array(8);
+  const rnd = new Uint8Array(length);
   crypto.getRandomValues(rnd);
   let out = "";
-  for (let i = 0; i < 8; i++) out += alpha[rnd[i] % alpha.length];
+  for (let i = 0; i < length; i++) out += alpha[rnd[i] % alpha.length];
   return out;
 }

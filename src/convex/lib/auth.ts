@@ -29,7 +29,23 @@ export async function requireTeamByToken(ctx: AnyCtx, token: string): Promise<Do
   return team;
 }
 
+export type StaffRole = "core" | "jcc" | "room";
+
+export function roleOf(admin: Doc<"admins">): StaffRole {
+  return (admin.role as StaffRole | undefined) ?? "core";
+}
+
+// Core committee only. Anything a JCC judge or room head may call must use
+// requireStaffByToken and name the roles it allows.
 export async function requireAdminByToken(ctx: AnyCtx, token: string): Promise<Doc<"admins">> {
+  return requireStaffByToken(ctx, token, ["core"]);
+}
+
+export async function requireStaffByToken(
+  ctx: AnyCtx,
+  token: string,
+  allowed: StaffRole[]
+): Promise<Doc<"admins">> {
   if (!token) throw new Error("Not authenticated");
   const th = hashToken(token);
   const s = await ctx.db
@@ -41,6 +57,7 @@ export async function requireAdminByToken(ctx: AnyCtx, token: string): Promise<D
   if (s.role !== "admin" || !s.adminId) throw new Error("Not an admin session");
   const admin = await ctx.db.get(s.adminId);
   if (!admin) throw new Error("Admin not found");
+  if (!allowed.includes(roleOf(admin))) throw new Error("Not allowed for this account");
   return admin;
 }
 

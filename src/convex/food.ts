@@ -13,7 +13,7 @@ export const configFoodGet = query({
     await requireAdminByToken(ctx, args.token);
     const cfg = await ctx.db.query("config").first();
     return {
-      restaurantName: cfg?.restaurantName ?? "TIMELAPSE KITCHEN",
+      restaurantName: cfg?.restaurantName ?? "OrbitX Kitchen",
       upiVpa: cfg?.upiVpa ?? "",
       payLink: cfg?.payLink ?? "",
       foodNote: cfg?.foodNote ?? "",
@@ -257,7 +257,7 @@ export const listFood = query({
       return {
         enabled: false as const,
         roomNumber: team.roomNumber ?? "",
-        restaurantName: cfg?.restaurantName ?? "TIMELAPSE KITCHEN",
+        restaurantName: cfg?.restaurantName ?? "OrbitX Kitchen",
         upiVpa: "",
         payLink: "",
         foodNote: cfg?.foodNote ?? "",
@@ -275,7 +275,7 @@ export const listFood = query({
     return {
       enabled: true as const,
       roomNumber: team.roomNumber ?? "",
-      restaurantName: cfg?.restaurantName ?? "TIMELAPSE KITCHEN",
+      restaurantName: cfg?.restaurantName ?? "OrbitX Kitchen",
       upiVpa: cfg?.upiVpa ?? "",
       payLink: cfg?.payLink ?? "",
       foodNote: cfg?.foodNote ?? "",

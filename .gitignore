@@ -7,5 +7,9 @@ next-env.d.ts
 convex/deploy.json
 _credentials*
 .credentials.local
-timelapse-*.csv
-timelapse-*.xlsx
+orbitx-*.csv
+orbitx-*.pdf
+
+# Design working files
+.taste-skill
+/assets

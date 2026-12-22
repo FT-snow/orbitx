@@ -1,9 +1,8 @@
-# Timelapse
+# OrbitX
 
-A Pan India reverse engineering hackathon. Three tracks - Unstop, HackerRank,
-Craftora - opened by the control room. No submissions on this site: teams
-compete directly on the platforms. This app holds team credentials, the
-attendance sheet, and the food counter.
+A three-round, space-themed hackathon. A team picks one problem statement and
+keeps it from idea deck to grand finale. Round 1 submissions go through Unstop,
+Round 2 submissions go through this site.
 
 Stack: Next.js 15 + Convex + Tailwind v4 + Bun.
 
@@ -11,23 +10,43 @@ Stack: Next.js 15 + Convex + Tailwind v4 + Bun.
 
 ```bash
 bun install
-bunx convex codegen        # generate convex/_generated
-bunx convex push           # push functions to https://lovable-dinosaur-577.convex.cloud
-bun scripts/seed.ts        # wipe + seed: 2 admins, 3 tracks (locked)
-bun dev                    # run on http://localhost:3000
+bunx convex dev --once                              # push functions
+bunx convex run seed:setup '{"core":4,"jcc":4}'     # criteria + organizer logins, printed once
+bun dev                                             # http://localhost:3000
 ```
+
+`seed:setup` never deletes data. Running it again adds more logins.
 
 ## Routes
 
-- `/` - landing
-- `/login` - team login (premade TM-xxx ID + password issued by the control room)
-- `/dashboard` - team console: the three track gates (live tracks reveal links) + food counter
-- `/food` - food ordering (menu open/closed by admin, UPI/QR payment, room delivery)
-- `/admin/login` - control room login (admin ID + password)
-- `/admin` - tabs: TEAMS (premade logins + attendance sheet), TRACKS (gate control + links), FOOD (menu + order monitor), LOGS (audit)
+- `/` - landing and problem browser
+- `/problems/[id]` - full Round 1 brief
+- `/login`, `/dashboard` - team status, problem and Round 2 submission
+- `/food` - food ordering
+- `/admin/login`, `/admin` - organizer desk
 
-## Bootstrap
+## Organizer access
 
-`bun scripts/seed.ts [admin1pw] [admin2pw]` prints the two admin accounts.
-Generate team logins in bulk from the TEAMS tab, hand one pair per team, and
-ASSIGN the row with the team name.
+Enforced in Convex on every call (`src/convex/lib/auth.ts`).
+
+| Role | Can use |
+| --- | --- |
+| `core` | Everything |
+| `jcc` | Round 1 judging only |
+| `room` | Attendance only |
+
+Create, reset and remove accounts under Admin > Organizers.
+
+## Google sign-in for team leaders
+
+Hidden until both variables hold the same OAuth web client ID:
+
+- `NEXT_PUBLIC_GOOGLE_CLIENT_ID` in the Next.js environment
+- `GOOGLE_CLIENT_ID` on Convex: `bunx convex env set GOOGLE_CLIENT_ID <id>`
+
+A leader's Google address must match the leader email imported for the team.
+
+## Keep out of this repository
+
+This repository is public. Round 2 and Round 3 criteria live in the database
+(Admin > Results). Do not commit them, or the Round 2 requirement packs.

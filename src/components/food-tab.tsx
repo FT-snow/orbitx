@@ -2,26 +2,9 @@
 
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import Papa from "papaparse";
 import { useEffect, useState } from "react";
 import { FadeIn } from "@/components/fade";
-
-// Full server timestamp with millisecond precision
-function stamp(ms: number): string {
-  const iso = new Date(ms).toISOString();
-  return `${iso.slice(0, 10)} ${iso.slice(11, 23)} UTC`;
-}
-
-function downloadCsv(filename: string, rows: (string | number)[][]) {
-  const csv = Papa.unparse(rows);
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
-}
+import { downloadCsv } from "@/lib/download";
 
 export default function FoodTab({ token }: { token: string }) {
   const cfg = useQuery(api.food.configFoodGet, { token });
@@ -55,7 +38,7 @@ export default function FoodTab({ token }: { token: string }) {
   }, [cfg]);
 
   if (!cfg || !menu || !orders) {
-    return <p className="font-mono text-xs text-mut blink tracking-[0.25em]">LOADING FOOD DESK...</p>;
+    return <p className="text-base text-mut blink">Loading food desk...</p>;
   }
 
   // master kitchen tally: summed quantities per item across every order
@@ -73,53 +56,53 @@ export default function FoodTab({ token }: { token: string }) {
 
   return (
     <div className="space-y-6">
-      {msg && <p className={`font-mono text-xs ${msg.includes("saved") ? "text-sage" : "text-flux"}`}>{msg}</p>}
+      {msg && <p className={` text-base ${msg.includes("saved") ? "text-sage" : "text-flux"}`}>{msg}</p>}
 
       {/* restaurant config */}
       <FadeIn>
         <section className="border border-linesoft p-7">
           <div className="flex items-center justify-between mb-5">
-            <h2 className="font-display text-3xl tracking-tight">Kitchen</h2>
-            <span className="font-mono text-[10px] tracking-[0.2em] text-mut">
-              {cfg.restaurantName ? `- ${cfg.restaurantName.toUpperCase()}` : "- NOT SET"}
+            <h2 className="text-2xl font-semibold">Kitchen</h2>
+            <span className="text-base text-mut">
+              {cfg.restaurantName}
             </span>
           </div>
           <div className="grid md:grid-cols-2 gap-3">
             <input
               value={rnameInput}
               onChange={(e) => setRnameInput(e.target.value)}
-              placeholder="KITCHEN NAME"
-              className="field font-mono text-[11px] px-4 py-2.5"
+              placeholder="Kitchen name"
+              className="field text-base px-4 py-2.5"
             />
             <input
               value={vpaInput}
               onChange={(e) => setVpaInput(e.target.value)}
-              placeholder="UPI ID (E.G. STORE@OKHDFC)"
-              className="field font-mono text-[11px] px-4 py-2.5"
+              placeholder="UPI ID (e.g. store@okhdfc)"
+              className="field text-base px-4 py-2.5"
               spellCheck={false}
             />
             <input
               value={linkInput}
               onChange={(e) => setLinkInput(e.target.value)}
-              placeholder="OR PAYMENT LINK (HTTPS://...)"
-              className="field font-mono text-[11px] px-4 py-2.5"
+              placeholder="Or payment link (https://...)"
+              className="field text-base px-4 py-2.5"
               spellCheck={false}
             />
             <input
               value={noteInput}
               onChange={(e) => setNoteInput(e.target.value)}
-              placeholder="NOTE FOR TEAMS (E.G. PAY ON DELIVERY AVAILABLE)"
-              className="field font-mono text-[11px] px-4 py-2.5"
+              placeholder="Note for teams (e.g. pay on delivery available)"
+              className="field text-base px-4 py-2.5"
             />
           </div>
-          <label className="mt-4 flex items-center gap-3 font-mono text-[10px] tracking-[0.2em] text-mut">
+          <label className="mt-4 flex items-center gap-3 text-base text-mut">
             <input
               type="checkbox"
               checked={foodEnabledInput}
               onChange={(event) => setFoodEnabledInput(event.target.checked)}
               className="accent-[#f5f4f0]"
             />
-            UNLOCK FOOD ORDERING FOR TEAMS
+            Unlock food ordering for teams
           </label>
           <button
             onClick={async () => {
@@ -136,13 +119,13 @@ export default function FoodTab({ token }: { token: string }) {
               if (res.ok) setMsg("Kitchen config saved.");
               else setMsg(res.error);
             }}
-            className="mt-4 border border-line font-mono text-[10px] tracking-[0.2em] px-6 py-2.5 hover:bg-ink hover:text-bg transition-colors"
+            className="mt-4 border border-line text-base px-6 py-2.5 hover:bg-ink hover:text-bg transition-colors"
           >
-            SAVE KITCHEN
+            Save kitchen
           </button>
           <div className="mt-6 border-t border-linesoft pt-5">
-            <p className="font-mono text-[10px] tracking-[0.25em] text-mut">PAYMENT QR IMAGE</p>
-            <p className="mt-2 font-mono text-xs leading-relaxed text-mut">
+            <p className="text-base text-mut">Payment QR image</p>
+            <p className="mt-2 text-base leading-relaxed text-mut">
               Upload the QR image here. It will appear on the team payment screen after ordering is unlocked.
             </p>
             {cfg.paymentQrUrl && <img src={cfg.paymentQrUrl} alt="Current payment QR" className="mt-4 h-32 w-32 bg-white p-1" />}
@@ -151,7 +134,7 @@ export default function FoodTab({ token }: { token: string }) {
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
                 onChange={(event) => setQrFile(event.target.files?.[0] ?? null)}
-                className="font-mono text-xs text-mut file:mr-3 file:border file:border-line file:bg-transparent file:px-3 file:py-2 file:font-mono file:text-xs file:text-ink"
+                className="text-base text-mut file:mr-3 file:border file:border-line file:bg-transparent file:px-3 file:py-2 file: file:text-base file:text-ink"
               />
               <button
                 disabled={!qrFile || qrBusy}
@@ -174,19 +157,19 @@ export default function FoodTab({ token }: { token: string }) {
                   } catch { setMsg("QR upload failed. Try again."); }
                   finally { setQrBusy(false); }
                 }}
-                className="border border-line px-4 py-2.5 font-mono text-[10px] tracking-[0.15em] text-mut hover:bg-ink hover:text-bg disabled:opacity-30"
+                className="border border-line px-4 py-2.5 text-base text-mut hover:bg-ink hover:text-bg disabled:opacity-30"
               >
-                {qrBusy ? "UPLOADING..." : "UPLOAD QR"}
+                {qrBusy ? "Uploading..." : "Upload QR"}
               </button>
             </div>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <input
                 value={evidenceDriveInput}
                 onChange={(event) => setEvidenceDriveInput(event.target.value)}
-                placeholder="DRIVE FOLDER FOR SCREENSHOTS / QR BACKUP"
-                className="field min-w-[280px] flex-1 px-3 py-2.5 font-mono text-[11px]"
+                placeholder="Drive folder for screenshots / QR backup"
+                className="field min-w-[280px] flex-1 px-3 py-2.5 text-base"
               />
-              {evidenceDriveInput && <a href={evidenceDriveInput} target="_blank" rel="noreferrer" className="border border-line px-3 py-2.5 font-mono text-[10px] text-mut hover:text-ink">OPEN DRIVE</a>}
+              {evidenceDriveInput && <a href={evidenceDriveInput} target="_blank" rel="noreferrer" className="border border-line px-3 py-2.5 text-base text-mut hover:text-ink">Open drive</a>}
             </div>
           </div>
         </section>
@@ -195,8 +178,8 @@ export default function FoodTab({ token }: { token: string }) {
       {/* menu editor */}
       <FadeIn>
         <section className="border border-linesoft p-7">
-          <h2 className="font-display text-3xl tracking-tight mb-5">Menu</h2>
-          <div className="space-y-2">
+          <h2 className="text-2xl font-semibold mb-5">Menu</h2>
+          <div className="space-y-2 overflow-x-auto">
             {rows.map((order) => {
               const existing = menu.items.find((m) => m.order === order);
               const d = itemDraft[order] ?? {
@@ -206,34 +189,34 @@ export default function FoodTab({ token }: { token: string }) {
                 cat: existing?.cat ?? "",
               };
               return (
-                <div key={order} className="grid grid-cols-[24px_1fr_110px_110px_auto_auto] gap-2 items-center">
-                  <span className="font-mono text-xs text-mut">{String(order).padStart(2, "0")}</span>
+                <div key={order} className="grid min-w-[640px] grid-cols-[28px_1fr_90px_140px_110px_auto] gap-2 items-center">
+                  <span className="text-base text-mut">{String(order).padStart(2, "0")}</span>
                   <input
                     value={d.name}
                     onChange={(e) => setItemDraft((p) => ({ ...p, [order]: { ...d, name: e.target.value } }))}
-                    placeholder="ITEM NAME"
-                    className="field font-mono text-[11px] px-3 py-2"
+                    placeholder="Item name"
+                    className="field text-base px-3 py-2"
                   />
                   <input
                     value={d.price}
                     onChange={(e) => setItemDraft((p) => ({ ...p, [order]: { ...d, price: e.target.value.replace(/[^0-9]/g, "") } }))}
-                    placeholder="RS"
-                    className="field font-mono text-[11px] px-3 py-2"
+                    placeholder="Price"
+                    className="field text-base px-3 py-2"
                     spellCheck={false}
                   />
                   <input
                     value={d.cat}
                     onChange={(e) => setItemDraft((p) => ({ ...p, [order]: { ...d, cat: e.target.value } }))}
-                    placeholder="SECTION"
-                    className="field font-mono text-[10px] px-3 py-2 uppercase"
+                    placeholder="Section"
+                    className="field text-base px-3 py-2"
                   />
                   <button
                     onClick={() => setItemDraft((p) => ({ ...p, [order]: { ...d, veg: !d.veg } }))}
-                    className={`border px-3 py-2 font-mono text-[10px] tracking-[0.15em] transition-colors ${
+                    className={`border px-3 py-2 text-base transition-colors ${
                       d.veg ? "border-sage/50 text-sage" : "border-flux/50 text-flux"
                     }`}
                   >
-                    {d.veg ? "VEG" : "NON-VEG"}
+                    {d.veg ? "Veg" : "Non-veg"}
                   </button>
                   <button
                     onClick={async () => {
@@ -242,9 +225,9 @@ export default function FoodTab({ token }: { token: string }) {
                       if (res.ok) { setItemDraft((p) => { const n = { ...p }; delete n[order]; return n; }); setMsg("Menu saved."); }
                       else setMsg(res.error);
                     }}
-                    className="border border-line font-mono text-[10px] tracking-[0.15em] px-4 py-2 hover:bg-ink hover:text-bg transition-colors"
+                    className="border border-line text-base px-4 py-2 hover:bg-ink hover:text-bg transition-colors"
                   >
-                    SAVE
+                    Save
                   </button>
                 </div>
               );
@@ -257,10 +240,10 @@ export default function FoodTab({ token }: { token: string }) {
       <FadeIn>
         <section className="border border-linesoft p-7">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
-            <h2 className="font-display text-3xl tracking-tight">Order Summary</h2>
-            <div className="flex items-center gap-4 font-mono text-[10px] tracking-[0.2em] text-mut">
-              <span>{orders.orders.length} ORDER(S)</span>
-              <span className="text-amber">REVENUE: Rs. {orders.revenue}</span>
+            <h2 className="text-2xl font-semibold">Order Summary</h2>
+            <div className="flex items-center gap-4 text-base text-mut">
+              <span>{orders.orders.length} orders</span>
+              <span className="text-amber">Revenue: ₹{orders.revenue}</span>
               <button
                 onClick={() => {
                   const rowsOut: (string | number)[][] = [["Team ID", "Team Name", "Room", "Items", "Subtotal (Rs)", "Delivery (Rs)", "Total (Rs)", "Status", "Transaction ID", "Screenshot URL", "Placed At"]];
@@ -279,26 +262,26 @@ export default function FoodTab({ token }: { token: string }) {
                       new Date(o.placedAt).toISOString(),
                     ]);
                   }
-                  rowsOut.push(["", "", "", "", "", "--- GRAND TOTAL ---", orders.revenue]);
+                  rowsOut.push(["", "", "", "", "", "Grand total", orders.revenue]);
                   rowsOut.push([]);
-                  rowsOut.push(["KITCHEN TALLY (kitchen handoff)"]);
+                  rowsOut.push(["Kitchen tally"]);
                   rowsOut.push(["Item", "Total Qty"]);
                   for (const [name, qty] of kitchenTally) rowsOut.push([`${qty}x`, name]);
 
-                  downloadCsv("timelapse-food-orders.csv", rowsOut);
+                  downloadCsv("orbitx-food-orders.csv", rowsOut);
                 }}
                 className="border border-line text-mut hover:text-ink px-4 py-2.5 transition-colors"
               >
-                EXPORT ORDERS CSV
+                Export orders CSV
               </button>
             </div>
           </div>
           {kitchenTally.length > 0 && (
             <div className="border border-amber/40 bg-amber/5 px-5 py-4 mb-5">
-              <p className="font-mono text-[10px] tracking-[0.2em] text-amber mb-2">
-                KITCHEN TALLY - TOTALS ACROSS ALL {orders.orders.length} ORDER(S)
+              <p className="text-base text-amber mb-2">
+                Kitchen tally - totals across all {orders.orders.length} orders
               </p>
-              <div className="flex flex-wrap gap-3 font-mono text-[11px]">
+              <div className="flex flex-wrap gap-3 text-base">
                 {kitchenTally.map(([name, qty]) => (
                   <span key={name} className="text-ink">
                     <span className="text-amber font-bold">{qty}x</span> {name}
@@ -308,23 +291,23 @@ export default function FoodTab({ token }: { token: string }) {
             </div>
           )}
           {orders.orders.length === 0 ? (
-            <p className="font-mono text-xs text-mut">No orders yet.</p>
+            <p className="text-base text-mut">No orders yet.</p>
           ) : (
             <div className="overflow-x-auto border border-linesoft max-h-[480px] overflow-y-auto">
-              <table className="w-full font-mono text-xs">
-                <thead className="sticky top-0 bg-[#0d0d0d] text-left text-mut">
+              <table className="w-full text-base">
+                <thead className="sticky top-0 bg-panel text-left text-mut">
                   <tr>
-                    <th className="px-4 py-2.5 font-normal">TEAM</th>
-                    <th className="px-4 py-2.5 font-normal">ROOM</th>
-                    <th className="px-4 py-2.5 font-normal">ORDER</th>
-                    <th className="px-4 py-2.5 font-normal">SUBTOTAL</th>
-                    <th className="px-4 py-2.5 font-normal">DELIVERY</th>
-                    <th className="px-4 py-2.5 font-normal">TOTAL</th>
-                    <th className="px-4 py-2.5 font-normal">STATUS</th>
-                    <th className="px-4 py-2.5 font-normal">TRANSACTION</th>
-                    <th className="px-4 py-2.5 font-normal">PROOF</th>
-                    <th className="px-4 py-2.5 font-normal">PLACED AT (UTC)</th>
-                    <th className="px-4 py-2.5 font-normal text-right">REOPEN</th>
+                    <th className="px-4 py-2.5 font-normal">Team</th>
+                    <th className="px-4 py-2.5 font-normal">Room</th>
+                    <th className="px-4 py-2.5 font-normal">Order</th>
+                    <th className="px-4 py-2.5 font-normal">Subtotal</th>
+                    <th className="px-4 py-2.5 font-normal">Delivery</th>
+                    <th className="px-4 py-2.5 font-normal">Total</th>
+                    <th className="px-4 py-2.5 font-normal">Status</th>
+                    <th className="px-4 py-2.5 font-normal">Transaction</th>
+                    <th className="px-4 py-2.5 font-normal">Proof</th>
+                    <th className="px-4 py-2.5 font-normal">Placed at</th>
+                    <th className="px-4 py-2.5 font-normal text-right">Reopen</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -332,19 +315,19 @@ export default function FoodTab({ token }: { token: string }) {
                     <tr key={o._id} className="border-t border-linesoft align-top">
                       <td className="px-4 py-3 whitespace-nowrap">
                         <span className="text-flux mr-2">{o.teamCode}</span>
-                        {o.teamName || <span className="text-mut">UNASSIGNED</span>}
+                        {o.teamName || <span className="text-mut">Unassigned</span>}
                       </td>
                       <td className="px-4 py-3 font-bold text-ink">{o.roomNumber || <span className="text-mut font-normal">-</span>}</td>
                       <td className="px-4 py-3 text-mut max-w-md">
-                        {o.items.map((i: { qty: number; name: string; price: number }) => `${i.qty}x ${i.name} (Rs.${i.price})`).join(", ")}
+                        {o.items.map((i: { qty: number; name: string; price: number }) => `${i.qty}x ${i.name} (₹${i.price})`).join(", ")}
                       </td>
-                      <td className="px-4 py-3">Rs. {o.subtotal}</td>
-                      <td className="px-4 py-3">Rs. {o.deliveryCharge}</td>
-                      <td className="px-4 py-3">Rs. {o.total}</td>
-                      <td className={`px-4 py-3 ${o.status === "confirmed" ? "text-sage" : "text-amber"}`}>{o.status.toUpperCase()}</td>
+                      <td className="px-4 py-3">₹{o.subtotal}</td>
+                      <td className="px-4 py-3">₹{o.deliveryCharge}</td>
+                      <td className="px-4 py-3">₹{o.total}</td>
+                      <td className={`px-4 py-3 ${o.status === "confirmed" ? "text-sage" : "text-amber"}`}>{o.status === "confirmed" ? "Paid" : "Awaiting payment"}</td>
                       <td className="px-4 py-3 text-mut">{o.transactionId || "-"}</td>
-                      <td className="px-4 py-3">{o.paymentScreenshotUrl ? <a href={o.paymentScreenshotUrl} target="_blank" rel="noreferrer" className="text-amber hover:text-ink">OPEN</a> : "-"}</td>
-                      <td className="px-4 py-3 text-mut whitespace-nowrap">{stamp(o.placedAt)}</td>
+                      <td className="px-4 py-3">{o.paymentScreenshotUrl ? <a href={o.paymentScreenshotUrl} target="_blank" rel="noreferrer" className="text-amber hover:text-ink">Open</a> : "-"}</td>
+                      <td className="px-4 py-3 text-mut whitespace-nowrap">{new Date(o.placedAt).toLocaleString("en-IN")}</td>
                       <td className="px-4 py-3 text-right">
                         <button
                           onClick={async () => {
@@ -353,18 +336,18 @@ export default function FoodTab({ token }: { token: string }) {
                             if (r.ok) setMsg(`Order window reopened for ${o.teamCode}.`);
                             else setMsg(r.error);
                           }}
-                          className="text-flux/70 hover:text-flux text-[10px] tracking-[0.15em]"
+                          className="text-flux/70 hover:text-flux text-base"
                         >
-                          REOPEN
+                          Reopen
                         </button>
                       </td>
                     </tr>
                   ))}
                 </tbody>
-                <tfoot className="sticky bottom-0 bg-[#0d0d0d]">
+                <tfoot className="sticky bottom-0 bg-panel">
                   <tr className="text-ink">
-                    <td className="px-4 py-3 font-mono text-xs" colSpan={5}>GRAND TOTAL</td>
-                    <td className="px-4 py-3 font-mono text-xs">Rs. {orders.revenue}</td>
+                    <td className="px-4 py-3 text-base" colSpan={5}>Grand total</td>
+                    <td className="px-4 py-3 text-base">₹{orders.revenue}</td>
                     <td colSpan={5} />
                   </tr>
                 </tfoot>
