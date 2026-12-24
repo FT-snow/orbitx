@@ -5,6 +5,7 @@ import { MissionProvider } from "@/components/mission";
 import ProblemBrowser from "@/components/problem-browser";
 import Rounds from "@/components/rounds";
 import SiteFooter from "@/components/site-footer";
+import { SHOW_LOGIN } from "@/lib/login-visibility";
 import earthLimb from "@/images/earth-limb.jpg";
 
 const RUBRIC = [
@@ -23,6 +24,8 @@ const SLIDES = [
   ["Impact and beyond", "Target users, measurable value, how it gets adopted or earns recurring revenue, and the roadmap."],
 ];
 
+const submissionDate = "3 January 2027";
+
 const FAQ = [
   ["When is it?", "OrbitX runs on 13 and 14 January 2027."],
   ["What are the prizes?", "The prize pool is ₹25,000. How it is split has not been announced yet."],
@@ -31,7 +34,7 @@ const FAQ = [
   ["Is there a pitch in Round 1?", "No. There is no presentation or Q&A. The PDF you submit is your complete entry, so it has to explain itself."],
   ["Can we switch problems later?", "No. The problem you choose in Round 1 continues into Rounds 2 and 3."],
   ["Can we build during Round 1?", "Do not submit a product or prototype in Round 1. It judges understanding and planning. Exact Round 2 requirements are revealed when that round starts, so design for change."],
-  ["Where do we submit?", "Round 1 goes through Unstop. Round 2 goes through this site, after you sign in with your team login."],
+  ["Where do we submit?", "Submit your Round 1 deck on Unstop and your Round 2 project on this site."],
   ["Why was our deck link rejected?", "In Round 2, the judges must be able to open your deck. In Google Drive, set access to Anyone with the link, then submit again."],
 ];
 
@@ -48,10 +51,12 @@ export default function Home() {
               <a href="#judging" className="hidden py-2.5 hover:text-flux sm:block">Judging</a>
               <a href="#questions" className="hidden py-2.5 hover:text-flux sm:block">Questions</a>
             </nav>
-            <div className="flex gap-5 md:gap-7">
-              <Link href="/admin/login" className="py-2.5 hover:text-flux">Organizers</Link>
-              <Link href="/login" className="py-2.5 hover:text-flux">Team login</Link>
-            </div>
+            {SHOW_LOGIN && (
+              <div className="flex gap-5 md:gap-7">
+                <Link href="/admin/login" className="py-2.5 hover:text-flux">Organizers</Link>
+                <Link href="/login" className="py-2.5 hover:text-flux">Team login</Link>
+              </div>
+            )}
           </header>
 
           <div className="hero-earth absolute inset-x-0 bottom-0 overflow-hidden">
@@ -69,14 +74,17 @@ export default function Home() {
               <p className="mt-3 max-w-[48ch] text-lg md:mt-2 md:text-xl">
                 A three-round space hackathon with a ₹25,000 prize pool. Pick one problem and take it to the stage.
               </p>
+              {!SHOW_LOGIN && (
+                <p className="mt-3 text-lg text-flux">Project submissions open on {submissionDate}.</p>
+              )}
             </div>
-            <a href="#problems" className="btn btn-signal self-start px-7 text-lg md:self-auto">Pick your problem</a>
+            <a href="#problems" className="btn btn-signal self-start px-7 text-lg md:self-auto">Browse problems</a>
           </div>
         </section>
 
         <section id="problems" className="bg-paper px-5 py-24 text-black md:px-8 md:py-36">
           <div className="mb-12 grid gap-6 lg:grid-cols-12 lg:items-end">
-            <h2 className="font-display step-head lg:col-span-7" data-reveal>Pick one problem</h2>
+            <h2 className="font-display step-head lg:col-span-7" data-reveal>Explore problems</h2>
             <p className="max-w-[44ch] text-lg lg:col-span-5" data-reveal>
               Ten space-technology problems, each buildable in a hackathon. The one you pick stays with your team until the finale.
             </p>
@@ -120,8 +128,19 @@ export default function Home() {
           <h2 className="font-display step-head" data-reveal>Before you launch</h2>
           <div className="mt-14 grid gap-10 lg:grid-cols-12">
             <div className="lg:col-span-4" data-reveal>
-              <p className="max-w-[30ch] text-lg">Already registered? Sign in with the team ID and password from the organizers.</p>
-              <Link href="/login" className="btn btn-signal mt-6">Team login</Link>
+              {SHOW_LOGIN ? (
+                <>
+                  <p className="max-w-[30ch] text-lg">Already registered? Sign in with the team ID and password from the organizers.</p>
+                  <Link href="/login" className="btn btn-signal mt-6">Team login</Link>
+                </>
+              ) : (
+                <p className="text-lg">
+                  Project submissions open on
+                  <time dateTime="2027-01-03" className="font-display mt-2 block text-4xl text-flux">
+                    {submissionDate}
+                  </time>
+                </p>
+              )}
             </div>
             <div className="space-y-3 lg:col-span-8">
               {FAQ.map(([question, answer]) => (
