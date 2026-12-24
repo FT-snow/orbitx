@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SHOW_LOGIN } from "@/lib/login-visibility";
 
 const COMMONS = "https://commons.wikimedia.org/wiki/File:";
 const CREDITS = [
@@ -24,8 +25,12 @@ export default function SiteFooter() {
         <nav aria-label="Footer" className="flex flex-col items-start gap-1 md:col-span-3">
           <Link href="/#problems" className="py-1.5 hover:text-flux">Problem statements</Link>
           <Link href="/#rounds" className="py-1.5 hover:text-flux">Rounds</Link>
-          <Link href="/login" className="py-1.5 hover:text-flux">Team login</Link>
-          <Link href="/admin/login" className="py-1.5 hover:text-flux">Organizer login</Link>
+          {SHOW_LOGIN && (
+            <>
+              <Link href="/login" className="py-1.5 hover:text-flux">Team login</Link>
+              <Link href="/admin/login" className="py-1.5 hover:text-flux">Organizer login</Link>
+            </>
+          )}
         </nav>
         <div className="md:col-span-9">
           <details className="max-w-[75ch]">

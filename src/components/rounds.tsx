@@ -18,7 +18,7 @@ export default function Rounds() {
         <p className="mt-6 max-w-[44ch] text-lg md:text-xl" data-reveal>
           {mission
             ? `You chose ${mission.id}. This is how you carry it through all three rounds.`
-            : "The problem you choose now is the one you build in Round 2 and present in Round 3."}
+            : "You’ll work on the same problem in all three rounds."}
         </p>
       </div>
 
@@ -29,7 +29,9 @@ export default function Rounds() {
       >
         <p>Explain your idea in a five-slide PDF. Judges score the file on its own, so there is no pitch and no Q&amp;A.</p>
         <p>
-          Submit on Unstop as <span className="font-semibold whitespace-nowrap">{deckFileName(mission?.id ?? "PS-4")}</span>. Do not submit a prototype yet.
+          Submit your PDF on Unstop. {mission ? "Name your file" : "Example filename for PS-4:"}{" "}
+          <span className="font-semibold whitespace-nowrap">{deckFileName(mission?.id ?? "PS-4")}</span>.
+          Do not submit a prototype yet.
         </p>
       </Panel>
 

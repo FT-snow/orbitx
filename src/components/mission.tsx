@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 import { problemById, type Problem } from "@/lib/problems";
+import { SHOW_LOGIN } from "@/lib/login-visibility";
 
 // The visitor's chosen problem statement. A bookmark in this browser, not a registration.
 const KEY = "obx.mission";
@@ -14,8 +15,13 @@ const MissionContext = createContext<{ mission: Problem | null; choose: (id: str
 export function MissionProvider({ children }: { children: React.ReactNode }) {
   const [mission, setMission] = useState<Problem | null>(null);
 
-  useEffect(() => {
-    setMission(problemById(localStorage.getItem(KEY) ?? "") ?? null);
+  useEffect(() =>
+  {
+    if (SHOW_LOGIN)
+    {
+      const id = localStorage.getItem(KEY) ?? "";
+      setMission(problemById(id) ?? null);
+    }
   }, []);
 
   function choose(id: string | null) {
@@ -31,6 +37,12 @@ export const useMission = () => useContext(MissionContext);
 
 export function ChooseButton({ id, className = "btn-signal" }: { id: string; className?: string }) {
   const { mission, choose } = useMission();
+
+  if (!SHOW_LOGIN)
+  {
+    return null;
+  }
+
   const chosen = mission?.id === id;
   return (
     <button type="button" aria-pressed={chosen} onClick={() => choose(chosen ? null : id)} className={`btn ${className}`}>

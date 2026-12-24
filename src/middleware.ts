@@ -1,8 +1,16 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { SHOW_LOGIN } from "./lib/login-visibility";
 
 // UX-level route gating only. Real enforcement is server-side in Convex.
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
+  const isLoginPage = pathname === "/login" || pathname === "/admin/login";
+
+  if (!SHOW_LOGIN && isLoginPage)
+  {
+    return NextResponse.redirect(new URL("/", req.url));
+  }
+
   const token = req.cookies.get("tlp_token")?.value;
   const role = req.cookies.get("tlp_role")?.value;
 
@@ -42,5 +50,5 @@ export function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/food/:path*", "/admin/:path*", "/admin"],
+  matcher: ["/login", "/dashboard/:path*", "/food/:path*", "/admin/:path*"],
 };
