@@ -4,7 +4,9 @@ import { useAction, useMutation, useQuery } from "convex/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
+import GatehousePass from "@/components/gatehouse-pass";
 import { api } from "@/convex/_generated/api";
+import { GATEHOUSE } from "@/lib/gatehouse";
 import { PROBLEMS, problemById, problemPath } from "@/lib/problems";
 import { clearSession, getToken } from "@/lib/session";
 
@@ -49,6 +51,8 @@ function DashboardInner({ token }: { token: string }) {
         {summary.teamCode}. {summary.attendance ? "Checked in" : "Not checked in yet"}
         {summary.roomNumber && `, room ${summary.roomNumber}`}.
       </p>
+
+      {GATEHOUSE && <GatehousePass token={token} present={summary.attendance} />}
 
       <ol className="mt-10 grid gap-2 sm:grid-cols-3">
         {ROUNDS.map((name, i) => {

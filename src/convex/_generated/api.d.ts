@@ -10,6 +10,8 @@
 
 import type * as auth from "../auth.js";
 import type * as food from "../food.js";
+import type * as gatehouse from "../gatehouse.js";
+import type * as http from "../http.js";
 import type * as judging from "../judging.js";
 import type * as lib_auth from "../lib/auth.js";
 import type * as lib_hash from "../lib/hash.js";
@@ -30,6 +32,8 @@ import type {
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   food: typeof food;
+  gatehouse: typeof gatehouse;
+  http: typeof http;
   judging: typeof judging;
   "lib/auth": typeof lib_auth;
   "lib/hash": typeof lib_hash;

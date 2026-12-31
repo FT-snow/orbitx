@@ -98,7 +98,23 @@ export default defineSchema({
     submissionsOpen: v.optional(v.boolean()), // Round 2 submission window
     paymentQrId: v.optional(v.id("_storage")),
     paymentEvidenceDriveUrl: v.optional(v.string()),
+    gatehouseEnabled: v.optional(v.boolean()), // QR check-in at the door; unset means off
   }),
+
+  // QR check-in. One signed pass per team, made by Gatehouse and copied here to show on the dashboard.
+  gatehouse_passes: defineTable({
+    teamId: v.id("teams"),
+    code: v.string(), // typed at the door when the QR code will not scan
+    qr: v.string(),
+    gate: v.optional(v.string()),
+    syncedAt: v.number(),
+  }).index("by_team", ["teamId"]),
+
+  // Admissions already applied, so a repeated message cannot undo a later manual correction.
+  gatehouse_deliveries: defineTable({
+    deliveryId: v.string(),
+    at: v.number(),
+  }).index("by_deliveryId", ["deliveryId"]),
 
   menu_items: defineTable({
     order: v.number(), // 1..N row order

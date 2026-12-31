@@ -46,6 +46,39 @@ Hidden until both variables hold the same OAuth web client ID:
 
 A leader's Google address must match the leader email imported for the team.
 
+## QR check-in at the door
+
+Off by default. When on, each team's dashboard shows one signed QR pass for the
+whole team, and scanning it with Gatehouse
+marks the team present here. Admin > Attendance works the same either way and is
+the fallback.
+
+OrbitX sends Gatehouse each team's code, name and number of members. It never
+sends emails, member names or passwords. Only `core` can sync or switch it.
+
+To turn it on:
+
+1. In Gatehouse, create the event and connect it to
+   `https://<deployment>.convex.site/gatehouse/admission`. It shows a token and a
+   secret once.
+2. Set them on Convex:
+   `bunx convex env set GATEHOUSE_API_URL <url>`, then `GATEHOUSE_TOKEN` and
+   `GATEHOUSE_SECRET`.
+3. Deploy the Convex functions. The schema change only adds two tables and one
+   optional setting.
+4. Build the site with `NEXT_PUBLIC_GATEHOUSE=on`. Do this after step 3, because
+   the new screens call the new functions.
+5. Admin > Door check-in: press Sync teams, then Turn on.
+
+Teams need to log in to see their pass, so `SHOW_LOGIN` in
+`src/lib/login-visibility.ts` must be `true` by then.
+
+To turn it off quickly, press Turn off in the same tab. Admissions made while it
+is off are kept by Gatehouse and arrive when it is turned on again.
+
+`scripts/gatehouse-check.mjs` tests all of this with invented teams. It refuses to
+run against anything that is not local.
+
 ## Keep out of this repository
 
 This repository is public. Round 2 and Round 3 criteria live in the database
