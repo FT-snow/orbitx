@@ -5,21 +5,24 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import AttendanceTab from "@/components/admin/attendance-tab";
+import GatehouseTab from "@/components/admin/gatehouse-tab";
 import JudgingTab from "@/components/admin/judging-tab";
 import ResultsTab from "@/components/admin/results-tab";
 import StaffTab from "@/components/admin/staff-tab";
 import TeamsTab from "@/components/admin/teams-tab";
 import FoodTab from "@/components/food-tab";
 import { api } from "@/convex/_generated/api";
+import { GATEHOUSE } from "@/lib/gatehouse";
 import { clearSession, getToken } from "@/lib/session";
 
-type Tab = "judging" | "results" | "teams" | "attendance" | "staff" | "food" | "log";
+type Tab = "judging" | "results" | "teams" | "attendance" | "door" | "staff" | "food" | "log";
 
 const TAB_NAMES: Record<Tab, string> = {
   judging: "Judging",
   results: "Results",
   teams: "Teams",
   attendance: "Attendance",
+  door: "Door check-in",
   staff: "Organizers",
   food: "Food",
   log: "Activity log",
@@ -27,7 +30,7 @@ const TAB_NAMES: Record<Tab, string> = {
 
 // Convex enforces the same limits on every call; this only decides what to show.
 const TABS_BY_ROLE: Record<string, Tab[]> = {
-  core: ["judging", "results", "teams", "attendance", "staff", "food", "log"],
+  core: ["judging", "results", "teams", "attendance", ...(GATEHOUSE ? ["door" as const] : []), "staff", "food", "log"],
   jcc: ["judging"],
   room: ["attendance"],
 };
@@ -85,6 +88,7 @@ function AdminInner({ token }: { token: string }) {
         {tab === "results" && <ResultsTab token={token} />}
         {tab === "teams" && <TeamsTab token={token} />}
         {tab === "attendance" && <AttendanceTab token={token} room={who.room} />}
+        {tab === "door" && <GatehouseTab token={token} />}
         {tab === "staff" && <StaffTab token={token} me={who.email} />}
         {tab === "food" && <FoodTab token={token} />}
         {tab === "log" && <LogTab token={token} />}
